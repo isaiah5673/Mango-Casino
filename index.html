@@ -316,6 +316,7 @@ body.calm .newstrip{animation:none}
 .door .dprev .ttl{font-size:8px;padding:2px 5px;white-space:normal}.door .dprev .gprev{font:900 12px Inter,sans-serif}
 .door .dname{font:700 10px/1.15 Inter,sans-serif;text-align:center;opacity:.85}
 .advmoney{display:grid;justify-items:center;font-size:18px}.advmoney b{font:900 11px Inter,sans-serif;color:#ffe27a}.advmoney.big{font-size:44px}.advmoney.big b{font-size:22px}
+.xtier{display:block;font:800 11px Inter,sans-serif}
 .rar.x26{background:repeating-linear-gradient(135deg,#c8102e 0 8px,#1f8a3a 8px 16px);color:#fff;border-color:#ffd54a!important;text-shadow:0 1px 2px #000}
 .goods.wd button.r5{border-color:rgba(255,90,106,.65)}
 .giftcard.xmg{background:linear-gradient(120deg,rgba(31,138,58,.45),rgba(179,18,31,.45))!important;border-color:#ffd54a!important}
@@ -1825,6 +1826,7 @@ FRAMES.push(
   {id:'infinity',name:'Infinity Loop',rar:4,price:600000000},{id:'supernova',name:'Mango Supernova',rar:4,price:2000000000});
 FRAMES.push({id:'harvest',name:'Harvest Feast',rar:3,price:0,ex:true},{id:'bfriday',name:'Doorbuster',rar:3,price:0,ex:true});
 const RAR=[['Common','#c3ccd6'],['Rare','#5ea8ff'],['Epic','#c77dff'],['Legendary','#ffb52e'],['Mythic','#ff6ad5'],['Christmas 2026','#ff5a6a']];
+const itemTag=f=>f&&f.xm&&f.tier!==undefined?`<span class="rar x26">🎄 Christmas 2026 · ${RAR[f.tier][0]}</span>`:rarTag(f.rar);
 const rarTag=r=>r===5?'<span class="rar x26">🎄 Christmas 2026</span>':`<span class="rar" style="color:${RAR[r][1]};border-color:${RAR[r][1]}">${RAR[r][0]}</span>`;
 const TITLES=[
   {id:'t_rookie',name:'Lucky Rookie',rar:0,price:1000},{id:'t_flip',name:'Coin Flipper',rar:0,price:2000},{id:'t_count',name:'Card Counter',rar:0,price:5000},
@@ -1848,16 +1850,17 @@ const BACKS=[
   {id:'cb_lava',name:'Lava Cracks',rar:2,price:2500000},{id:'cb_aurora',name:'Aurora Sky',rar:3,price:25000000},
   {id:'cb_royal',name:'Royal Crest',rar:3,price:45000000},{id:'cb_void',name:'Cosmic Void',rar:4,price:800000000},
   {id:'cb_pumpkin',name:'Pumpkin Patch',rar:2,price:0,ex:true},{id:'cb_bf',name:'Black Friday',rar:3,price:0,ex:true}].map(x=>({...x,kind:'back'}));
-// Christmas Pack exclusives (ex = not in the daily shop, can't be sold)
-const X26=8000000*3; // Christmas 2026 items: one theme, no rarity. Duplicates from packs pay back half of this.
-FRAMES.push(...[['xm_lights','Christmas Lights'],['xm_wreath','Holly Wreath'],['xm_candy','Candy Cane Swirl'],['xm_santa','Santa Hat'],['xm_star','North Star'],
-  ['xm_ginger','Gingerbread Gang'],['xm_snowman','Snowman Pals'],['xm_antlers','Reindeer Antlers'],['xm_ornaments','Ornament Ring'],['xm_mistletoe','Mistletoe'],['xm_presents','Present Pile'],['xm_frost','Frosty Icicles']]
-  .map(([id,name])=>({id,name,rar:5,price:X26,ex:true,xm:true})));
+// Christmas Pack exclusives: not in the daily shop (ex), but they CAN be sold (sell), for their rarity (tier):
+// Common $2.000.000 · Rare $5.000.000 · Epic $20.000.000 · Legendary $50.000.000 · Mythic $250.000.000 (duplicates from packs pay the same)
+const XSELL=[2e6,5e6,2e7,5e7,25e7],X26=t=>XSELL[t]*2;
+FRAMES.push(...[['xm_lights','Christmas Lights',0],['xm_wreath','Holly Wreath',1],['xm_candy','Candy Cane Swirl',2],['xm_santa','Santa Hat',3],['xm_star','North Star',4],
+  ['xm_ginger','Gingerbread Gang',0],['xm_snowman','Snowman Pals',1],['xm_antlers','Reindeer Antlers',2],['xm_ornaments','Ornament Ring',0],['xm_mistletoe','Mistletoe',1],['xm_presents','Present Pile',2],['xm_frost','Frosty Icicles',3]]
+  .map(([id,name,tier])=>({id,name,rar:5,tier,price:X26(tier),ex:true,sell:true,xm:true})));
 TITLES.push(...[{id:'tx_elf',name:"Santa's Elf",sty:0},{id:'tx_snow',name:'Snow Angel',sty:0},{id:'tx_cocoa',name:'Hot Cocoa Club',sty:1},{id:'tx_naughty',name:'Naughty List',sty:1},
   {id:'tx_jingle',name:'Jingle Master',sty:2},{id:'tx_nice',name:'Nice List',sty:2},{id:'tx_rein',name:'Reindeer Rider',sty:3},{id:'tx_claus',name:'Mango Claus',sty:4}]
-  .map(x=>({...x,kind:'title',rar:5,ex:true,xm:true,price:X26})));
-BACKS.push(...[{id:'cb_xsweater',name:'Ugly Sweater'},{id:'cb_xwrap',name:'Gift Wrap'},{id:'cb_xsnow',name:'Snowflakes'},{id:'cb_xtree',name:'Christmas Trees'},{id:'cb_xnorth',name:'Northern Lights'}]
-  .map(x=>({...x,kind:'back',rar:5,ex:true,xm:true,price:X26})));
+  .map(x=>({...x,kind:'title',rar:5,tier:x.sty,ex:true,sell:true,xm:true,price:X26(x.sty)})));
+BACKS.push(...[{id:'cb_xsweater',name:'Ugly Sweater',tier:0},{id:'cb_xwrap',name:'Gift Wrap',tier:1},{id:'cb_xsnow',name:'Snowflakes',tier:2},{id:'cb_xtree',name:'Christmas Trees',tier:3},{id:'cb_xnorth',name:'Northern Lights',tier:4}]
+  .map(x=>({...x,kind:'back',rar:5,ex:true,sell:true,xm:true,price:X26(x.tier)})));
 // chat gradients: your chat messages are written in this color fade
 const GRADS=[
   {id:'g_fire',name:'Fire',rar:0,c:['#ff2a2a','#ff9a1f']},{id:'g_ice',name:'Ice',rar:0,c:['#2a6bff','#bfe9ff']},{id:'g_mint',name:'Mint',rar:0,c:['#2bd99a','#c6ffe9']},{id:'g_gum',name:'Bubblegum',rar:0,c:['#ff5ec8','#ffc9ee']},
@@ -2094,7 +2097,7 @@ $('v-shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 let wTab='frame';
 // selling: you get back half of the item's shop price
 const sellPrice=f=>Math.floor((f.price||0)/2);
-const sellBtn=f=>devFlag('devAll')?'':f.ex||!f.price?'<span class="nosell">Can\'t be sold</span>':`<button class="sell" data-sell="${f.id}" aria-label="Sell ${f.name} for ${fmt(sellPrice(f))}">Sell ${fmt(sellPrice(f))}</button>`;
+const sellBtn=f=>devFlag('devAll')?'':(f.ex&&!f.sell)||!f.price?'<span class="nosell">Can\'t be sold</span>':`<button class="sell" data-sell="${f.id}" aria-label="Sell ${f.name} for ${fmt(sellPrice(f))}">Sell ${fmt(sellPrice(f))}</button>`;
 let sellSure=null,sellT=0;
 const WLIST={frame:FRAMES,title:TITLES,back:BACKS,grad:GRADS},WNAME={frame:'Badge frames',title:'Titles',back:'Card backs',grad:'Chat colors'},WLOW={frame:'badge frames',title:'titles',back:'card backs',grad:'chat colors'};
 function renderGoods(t){const L=WLIST[wTab],cur=shopData[slotOf(wTab)];
@@ -2102,7 +2105,7 @@ function renderGoods(t){const L=WLIST[wTab],cur=shopData[slotOf(wTab)];
   const own=L.filter(f=>shopData.owned.includes(f.id));
   document.querySelectorAll('[data-wtab]').forEach(b=>{const k=b.dataset.wtab,n=WLIST[k].filter(f=>shopData.owned.includes(f.id)).length;
     b.classList.toggle('on',k===wTab);b.setAttribute('aria-selected',k===wTab);b.innerHTML=`${WNAME[k]} <small>${n}</small>`});
-  $('pGoods').innerHTML=`<div class="goods wd"><button data-kind="${wTab}" data-eq="" class="${cur?'':'on'}"><span class="none">∅</span>None</button>${own.map(f=>`<div class="witem"><button data-kind="${wTab}" data-eq="${f.id}" class="${cur===f.id?'on':''} r${f.rar}">${show(f)}<span>${f.name}</span></button>${sellBtn(f)}</div>`).join('')}</div>`+
+  $('pGoods').innerHTML=`<div class="goods wd"><button data-kind="${wTab}" data-eq="" class="${cur?'':'on'}"><span class="none">∅</span>None</button>${own.map(f=>`<div class="witem"><button data-kind="${wTab}" data-eq="${f.id}" class="${cur===f.id?'on':''} r${f.rar}">${show(f)}<span>${f.name}</span>${f.xm&&f.tier!==undefined?`<small class="xtier" style="color:${RAR[f.tier][1]}">🎄 ${RAR[f.tier][0]}</small>`:''}</button>${sellBtn(f)}</div>`).join('')}</div>`+
     (own.length?'':`<p class="small" style="margin-top:10px">You don't own any ${WLOW[wTab]} yet. ${wTab==='grad'?'Get them from the Gradients Pack in the Shop!':'Find them in the Shop!'}</p>`);
   const s2=document.createElement('span');s2.textContent=profile.name;
   $('wdAv').innerHTML=avatar(t,shopData.eq);$('wdName').innerHTML=s2.innerHTML;$('wdTitle').innerHTML=myTag()||'<span class="small">No title</span>';
@@ -2175,7 +2178,7 @@ function openPack(){const p=packCur;if(!p||packBusy)return;
         if(had){const back=sellPrice(it);setMoney(money+back);note=`Already yours, so you got ${fmt(back)} back`}
         else{shopData.owned.push(it.id);saveShop();note=it.kind==='grad'?'New chat color! Equip it in Wardrobe → Chat colors':'New! Wear it from the Wardrobe'}
         const prev=it.kind==='frame'?avatar(tierOf(money),it.id):it.kind==='title'?titleHTML(it.id):it.kind==='grad'?`<div class="gprev">${gradHTML(it.id,it.name)}</div>`:backHTML(it.id);
-        $('packStage').innerHTML=`<div class="reveal" style="--rc:${rc}"><div class="prev">${prev}</div>${rarTag(it.rar)}</div>`;
+        $('packStage').innerHTML=`<div class="reveal" style="--rc:${rc}"><div class="prev">${prev}</div>${itemTag(it)}</div>`;
         $('packWin').innerHTML=`${it.name}<small>${note}</small>`;
         it.rar>=3?Sound.big():Sound.cash();if(it.rar>=3)toast(`${rn.toUpperCase()}! You pulled ${it.name}!`);
         packBusy=false;packBtn(1);renderProfile();tickClock();if(!$('v-shop').hidden)renderShop();$('packGo').focus()},330)},480)},960)}
@@ -2221,7 +2224,7 @@ function openDoor(i){if(advBusy||!advCan(i))return;advBusy=true;const btn=docume
       else{shopData.owned.push(it.id);saveShop();note=it.kind==='grad'?'New chat color! Equip it in Wardrobe → Chat colors':'New! Wear it from the Wardrobe'}}
     D.o[i]=rw;advSave(D);
     const it=rw.k==='item'?itemById(rw.id):null,rc=it?RAR[it.rar][1]:'#ffd54a';
-    $('advDTitle').textContent=`December ${i}`;$('advStage').innerHTML=`<div class="reveal" style="--rc:${rc}"><div class="prev">${advPrev(rw,1)}</div>${it?rarTag(it.rar):'<span class="rar" style="color:#ffd54a;border-color:#ffd54a">Money</span>'}</div>`;
+    $('advDTitle').textContent=`December ${i}`;$('advStage').innerHTML=`<div class="reveal" style="--rc:${rc}"><div class="prev">${advPrev(rw,1)}</div>${it?itemTag(it):'<span class="rar" style="color:#ffd54a;border-color:#ffd54a">Money</span>'}</div>`;
     $('advWin').innerHTML=`${it?it.name:fmt(rw.a)}<small>${note}</small>`;$('advDlg').hidden=false;$('advOk').focus();
     (it&&(it.rar===3||it.rar===4||it.kind==='grad'))||(rw.k==='money'&&rw.a>=1000000)?Sound.big():Sound.cash();
     advBusy=false;renderAdvent();renderProfile();advTick()},650)}
@@ -2799,8 +2802,9 @@ const BJNet=(()=>{const MAX=2,BET_MS=15000,TURN_MS=30000;let mode='ai',tq=null,c
   function queue(){if(atTable()||tq)return;if(!Auth.user){toast('Log in to an account to play online');return}
     $('bnQTxt').innerHTML='Looking for players<span class="qdots"><i>.</i><i>.</i><i>.</i></span>';$('bnQSub').textContent='15 seconds left';$('bnQ').hidden=false;waitT=Date.now();
     clearInterval(waitIv);waitIv=setInterval(()=>{const n=Math.max(0,15-Math.floor((Date.now()-waitT)/1000));$('bnQSub').textContent=`${n} second${n===1?'':'s'} left`;
-      if(n<=0&&amHost&&H.players.length<2){stopWait();const t=tq;Net.ask('No players found','Nobody else is at a table right now. Do you want to play against the dealer by yourself instead?',()=>{leaveTable();setMode('ai')},()=>{leaveTable()});void t}},250);
+      if(n<=0&&amHost&&H.players.length<2&&!(tq&&tq.pending())){stopWait();const t=tq;Net.ask('No players found','Nobody else is at a table right now. Do you want to play against the dealer by yourself instead?',()=>{leaveTable();setMode('ai')},()=>{leaveTable()});void t}},250);
     tq=Net.table('bj',{
+      unhost:()=>{amHost=false;H.players=[];H.phase='wait';S=null;paint()},
       hosted:ctl=>{amHost=true;H.players=[];H.phase='wait';H.round=0;hAdd(me(),myName(),null);paint()},
       guest:(c,gone)=>{conns.set(c.opp.user,c);c.onmsg=m=>{if(m.t==='act')hAct(c.opp.user,m)};c.onclose=()=>{conns.delete(c.opp.user);gone();hRemove(c.opp.user);toast(`${c.opp.name} left the table`)};
         if(!hAdd(c.opp.user,c.opp.name,c)){c.close();return}stopWait();toast(`${c.opp.name} sat down at your table`);Sound.cash()},
@@ -2945,8 +2949,9 @@ const PokerNet=(()=>{const MAXH=2,SEATS=2,HANDS=5,START=1000,TURN_MS=25000,LOBBY
   function queue(){if(atTable()||tq)return;if(!Auth.user){toast('Log in to an account to play online');return}if(money<bets.poker||money<1){say('pnMsg','Not enough money for that bet','lose');return}
     $('pnQTxt').innerHTML='Looking for players<span class="qdots"><i>.</i><i>.</i><i>.</i></span>';$('pnQ').hidden=false;waitT=Date.now();
     clearInterval(waitIv);waitIv=setInterval(()=>{const n=Math.max(0,15-Math.floor((Date.now()-waitT)/1000));$('pnQSub').textContent=`${n} second${n===1?'':'s'} left`;
-      if(n<=0&&amHost&&G.humans.length<2){stopWait();Net.ask('No players found','Nobody else is at a poker table right now. Do you want to play against the dealer (AI) instead?',()=>{leaveTable();setMode('ai')},()=>leaveTable())}},250);
+      if(n<=0&&amHost&&G.humans.length<2&&!(tq&&tq.pending())){stopWait();Net.ask('No players found','Nobody else is at a poker table right now. Do you want to play against the dealer (AI) instead?',()=>{leaveTable();setMode('ai')},()=>leaveTable())}},250);
     tq=Net.table('poker',{
+      unhost:()=>{amHost=false;G.humans=[];G.phase='wait';S=null;paint()},
       hosted:ctl=>{amHost=true;G.humans=[];G.phase='wait';hJoin(me(),Auth.myName(),null);paint()},
       guest:(c,gone)=>{conns.set(c.opp.user,c);c.onmsg=m=>{if(m.t==='act')hMsg(c.opp.user,m)};c.onclose=()=>{conns.delete(c.opp.user);gone();hLeave(c.opp.user);toast(`${c.opp.name} left the table`)};
         if(!hJoin(c.opp.user,c.opp.name,c)){c.close();return}stopWait();toast(`${c.opp.name} sat down at your table`);Sound.cash()},
@@ -3145,7 +3150,7 @@ const Net=(()=>{
     let doc={hash:'q',salt:'q',money:0,q:game,user:me,name:Auth.myName(),bet:0,t:t0,hb:t0,st:'wait',with:'',offers:{},answer:'',seats:1};
     const put=async o=>{doc={...doc,...o,hb:Date.now()};await (await getdb()).doc(qid(game,me)).set(doc)};
     const leave=async()=>{try{await put({q:'',st:'gone',offers:{}})}catch(e){}};
-    const ctl={get guests(){return guests.size},seats(n){put({seats:n}).catch(()=>{})},
+    const ctl={get guests(){return guests.size},pending:()=>Object.keys(pcs).length>0,seats(n){put({seats:n}).catch(()=>{})},
       close(){if(stop)return;stop=true;Object.values(pcs).forEach(pc=>{try{pc&&pc.close&&pc.close()}catch(e){}});leave()},cancel(){ctl.close()}};
     async function connectGuest(w){pcs[w.user]=1;try{const pc=new RTCPeerConnection(ICE);pcs[w.user]=pc;const dc=pc.createDataChannel('g',{ordered:true});
         await pc.setLocalDescription(await pc.createOffer());await gather(pc);if(stop)return;
@@ -3165,6 +3170,9 @@ const Net=(()=>{
       while(!stop){const now=Date.now();if(now-hb>4000){hb=now;await put({})}
         const r=await (await getdb()).collection('mango_accounts').where('q','==',game).limit(60).get();
         const all=r.docs.map(x=>x.data()||{}).filter(x=>x.user&&Date.now()-(+x.hb||0)<12000);
+        // two players queued at the same moment can both start their own table: the newer, still empty one gives up and joins the older one
+        if(role==='host'&&!guests.size&&!Object.keys(pcs).length){const older=all.filter(x=>x.st==='table'&&x.user!==me&&(+x.seats||1)<max&&(x.t<doc.t||(x.t===doc.t&&x.user<me))).sort((a,b)=>a.t-b.t)[0];
+          if(older){role=null;await put({st:'wait',seats:1,offers:{}});cb.unhost&&cb.unhost();continue}}
         if(role==='host'){for(const w of all.filter(x=>x.st==='want'&&x.with===me&&!pcs[x.user]&&!guests.has(x.user))){if(guests.size+1+Object.keys(pcs).length>=max)break;connectGuest(w)}
           await sleep(1500);continue}
         if(target){const h=all.find(x=>x.user===target);
@@ -4606,8 +4614,9 @@ const Shooter=(()=>{
   function queue(){if(net||tq||!ready)return;if(!Auth.user){toast('Log in to an account to play online');return}if(money<bets.fps||money<1){say('fpsMsg','Not enough money for that bet','lose');return}
     $('sqQTxt').innerHTML='Looking for players<span class="qdots"><i>.</i><i>.</i><i>.</i></span>';$('sqQ').hidden=false;waitT=Date.now();
     clearInterval(waitIv);waitIv=setInterval(()=>{const n=Math.max(0,15-Math.floor((Date.now()-waitT)/1000));$('sqQSub').textContent=`${n} second${n===1?'':'s'} left`;
-      if(n<=0&&isHost()&&net.humans.length<2){stopWait();Net.ask('No players found','Nobody else is playing Mango Strike online right now. Do you want to play with AI instead?',()=>{leaveNet();setMode('ai');start()},()=>leaveNet())}},250);
+      if(n<=0&&isHost()&&net.humans.length<2&&!(tq&&tq.pending())){stopWait();Net.ask('No players found','Nobody else is playing Mango Strike online right now. Do you want to play with AI instead?',()=>{leaveNet();setMode('ai');start()},()=>leaveNet())}},250);
     tq=Net.table('strike',{
+      unhost:()=>{if(isHost()&&net.humans.length<2){net=null;btns()}},
       hosted:ctl=>{net={role:'host',humans:[{id:myId(),name:Auth.myName(),conn:null}],phase:'wait',deadline:0,gid:0,ev:[],lobbyTxt:'Waiting for other players to join…'};btns();say('fpsMsg','Waiting for other players to join…')},
       guest:(c,gone)=>{if(!isHost()){c.close();return}if(net.humans.length>=4){c.close();return}net.humans.push({id:c.opp.user,name:c.opp.name,conn:c});tq&&tq.seats(net.humans.length);
         c.onmsg=m=>hostMsg(c.opp.user,m);c.onclose=()=>{gone();hostLeft(c.opp.user,c.opp.name)};stopWait();toast(`${c.opp.name} joined Mango Strike`);Sound.cash();
