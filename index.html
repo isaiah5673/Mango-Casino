@@ -6,6 +6,12 @@
 <title>Lucky Mango Casino</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230f4a33%22/%3E%3Cpath%20d%3D%22M33%2012c13%201%2021%2015%2018%2029-3%2013-15%2018-25%2015-11-3-15-15-12-26%203-11%2010-18%2019-18z%22%20fill%3D%22%23f6a21a%22/%3E%3Cpath%20d%3D%22M33%2012c13%201%2021%2015%2018%2029-2%209-8%2015-15%2017%209-8%2011-23%203-36-2-4-4-7-6-10z%22%20fill%3D%22%23e8721c%22/%3E%3Cpath%20d%3D%22M23%2024c3-4%207-6%2011-6%22%20stroke%3D%22%23ffe08a%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M33%2013c1-4%203-6%206-8%22%20stroke%3D%22%235a3a1a%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M38%207c7-4%2015-3%2019%201-7%204-13%204-19-1z%22%20fill%3D%22%233c9a3a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0f4a33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mango Casino">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -674,6 +680,7 @@ body.calm .packstage .pk.shake,body.calm .reveal{animation:none}
 .settog{min-width:76px;min-height:38px;padding:0 12px}
 .setrow input[type=range]:disabled{opacity:.4}
 @media(max-width:520px){.setrow{flex-wrap:wrap}.setrow input[type=range]{flex-basis:100%;order:3}}
+.appico{width:34px;height:34px;border-radius:9px;flex:none}.appRow span{flex:1}#appHelp{margin:0 0 10px;line-height:1.5}
 .setbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gearbtn{font-size:20px;padding:0 12px}
 .chatdot{position:relative}.chatdot.haschat::after{content:"";position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 2px #0b2a1e,0 0 10px rgba(255,59,59,.8);animation:dotpulse 1.4s ease-in-out infinite}
@@ -1148,6 +1155,9 @@ body.calm .fx-spin,body.calm .fx-rspin,body.calm .fx-pulse,body.calm .fx-zap,bod
       <div class="setrow"><span>🟢 Show me as online to others</span><button class="btn settog" data-set="showOnline"></button></div>
       <div class="setrow"><span>✨ Moving effects on badges and titles</span><button class="btn settog" data-set="anim"></button></div>
       <div class="setrow"><span>✋ Ask before selling items</span><button class="btn settog" data-set="sellAsk"></button></div>
+      <h3 class="sethd">App</h3>
+      <div class="setrow appRow"><img src="icon-192.png" alt="" class="appico"><span id="appTxt">📲 Install Lucky Mango Casino as an app</span><button class="btn" id="appInstall">Install</button></div>
+      <p class="small" id="appHelp" hidden></p>
       <h3 class="sethd">Account</h3>
       <div class="setbtns"><button class="btn alt" id="setProfile">👤 Edit profile</button><button class="btn red" id="setClear">Clear data</button></div>
       <p class="small" id="setAcct" style="margin:10px 0 0"></p>
@@ -4992,7 +5002,22 @@ try{Sound.start()}catch(e){}
 try{$('nsPacks').innerHTML=['xmas','grads'].map(id=>packSVG(PACKS.find(p=>p.id===id))).join('')}catch(e){}
 ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,function wake(){try{Sound.start()}catch(e){}['pointerdown','touchstart','keydown'].forEach(x=>window.removeEventListener(x,wake,true))},{capture:true,passive:true}));
 if(isaiahFix())reloadState();
+// ===== INSTALL AS AN APP =====
+(()=>{let prompt=null;const btn=$('appInstall'),txt=$('appTxt'),help=$('appHelp');
+  const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function show(){if(standalone()){txt.textContent='✅ You\'re using the app version';btn.hidden=true;help.hidden=true;return}btn.hidden=false}
+  if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;show()});
+  addEventListener('appinstalled',()=>{prompt=null;toast('🥭 Lucky Mango Casino is installed! Find it with your apps');txt.textContent='✅ Installed! Open it from your apps';btn.hidden=true;help.hidden=true});
+  btn.addEventListener('click',async()=>{Sound.click();
+    if(prompt){prompt.prompt();const r=await prompt.userChoice.catch(()=>null);prompt=null;if(r&&r.outcome!=='accepted')toast('No problem, you can install it any time from here');return}
+    help.hidden=false;help.innerHTML=ios
+      ?'On iPhone or iPad: open this page in <b>Safari</b>, tap the <b>Share</b> button (square with an arrow ⬆️), then <b>Add to Home Screen</b> → <b>Add</b>.'
+      :'In Chrome or Edge: click the <b>install icon</b> at the right end of the address bar, or open the <b>⋮ menu</b> → <b>Cast, save, and share</b> → <b>Install page as app</b>. On Android: <b>⋮ menu</b> → <b>Add to Home screen</b> → <b>Install</b>.'});
+  show()})();
 }
+
 </script>
 </body>
 </html>
