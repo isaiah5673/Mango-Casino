@@ -4635,7 +4635,7 @@ const Shooter=(()=>{
   $('fpsFast').addEventListener('click',()=>{if(!net&&state==='play'&&!ents[0].alive){speed=speed>1?1:3;Sound.click()}});
   $('fpsGo').addEventListener('click',()=>mode==='net'?queue():start());$('fpsGo').disabled=true;
   // ================= ONLINE (one shared match; up to 4 players, empty spots are bots; arrive late = watch, then join the next match) =================
-  const LOBBY_MS=10000;let tq=null,waitT=0,waitIv=0,sendIv=0,snapIv=0,buy=null,paid={};
+  const LOBBY_MS=10000,BOT_WAIT=15000;let tq=null,waitT=0,waitIv=0,sendIv=0,snapIv=0,buy=null,paid={};
   const myId=()=>Auth.user;
   function stopWait(){clearInterval(waitIv);$('sqQ').hidden=true}
   function btns(){const inNet=mode==='net',busy=!!tq||!!net;$('fpsGo').textContent=inNet?'🌐 Queue':(state==='over'?'Play again':'Start match');
@@ -4647,7 +4647,8 @@ const Shooter=(()=>{
   function queue(){if(net||tq||!ready)return;if(!Auth.user){toast('Log in to an account to play online');return}if(money<bets.fps||money<1){say('fpsMsg','Not enough money for that bet','lose');return}
     $('sqQTxt').innerHTML='Looking for players<span class="qdots"><i>.</i><i>.</i><i>.</i></span>';$('sqQ').hidden=false;waitT=Date.now();
     clearInterval(waitIv);waitIv=setInterval(()=>{const n=Math.max(0,15-Math.floor((Date.now()-waitT)/1000));$('sqQSub').textContent=`${n} second${n===1?'':'s'} left`;
-      if(n<=0&&isHost()&&net.humans.length<2&&!(tq&&tq.pending())){stopWait();Net.ask('No players found','Nobody else is playing Mango Strike online right now. Do you want to play with AI instead?',()=>{leaveNet();setMode('ai');start()},()=>leaveNet())}},250);
+      if(isHost()&&net.phase==='wait'&&net.waitSince){const b=Math.max(0,BOT_WAIT/1000-Math.floor((Date.now()-net.waitSince)/1000));$('sqQSub').textContent=`No one yet · starting with bots in ${b}s`}
+      if(!net&&!tq)stopWait()},250);
     tq=Net.table('strike',{
       unhost:()=>{if(isHost()&&net.humans.length<2){net=null;btns()}},
       hosted:ctl=>{net={role:'host',humans:[{id:myId(),name:Auth.myName(),conn:null}],phase:'wait',deadline:0,gid:0,ev:[],lobbyTxt:'Waiting for other players to join…'};btns();say('fpsMsg','Waiting for other players to join…')},
@@ -4661,6 +4662,11 @@ const Shooter=(()=>{
       fail:t=>{tq=null;stopWait();btns();Net.ask('Couldn\'t play online',t+' Do you want to play with AI instead?',()=>{setMode('ai');start()},()=>btns())}},4);btns()}
   // ----- host -----
   function hostTick(){if(!isHost())return;const t=Date.now();
+    // alone at the table: after 15s start anyway, bots fill the empty spots
+    if(net.phase==='wait'&&net.humans.length<2){if(!net.waitSince)net.waitSince=t;const b=Math.max(0,Math.ceil((net.waitSince+BOT_WAIT-t)/1000));
+      net.lobbyTxt=`Waiting for other players… starting with bots in ${b}s`;say('fpsMsg',net.lobbyTxt);
+      if(t-net.waitSince>=BOT_WAIT&&!(tq&&tq.pending())){net.waitSince=0;stopWait();startNet();if(net.phase!=='match'){leaveNet();say('fpsMsg','Not enough money for that bet','lose')}}}
+    else net.waitSince=0;
     if(net.phase==='lobby'){const n=Math.ceil((net.deadline-t)/1000);net.lobbyTxt=`Match starts in ${Math.max(0,n)}s · ${net.humans.length} player${net.humans.length>1?'s':''} (bots fill the rest)`;
       say('fpsMsg',net.lobbyTxt);if(net.humans.length<2){net.phase='wait';net.lobbyTxt='Waiting for other players to join…'}else if(t>=net.deadline)startNet()}
     const snap={t:'snap',ph:net.phase,lt:net.lobbyTxt,gid:net.gid,st:state,round,rt:now()-roundT0,bt:now()-betweenT,ev:net.ev.splice(0),fin:state==='over'&&ents.final?ents.final.map(e=>e.id):null,
@@ -4672,7 +4678,7 @@ const Shooter=(()=>{
     ents=hs.map((h,i)=>({id:h.id,real:h.name,name:h.id===myId()?'You':h.name,color:HUMC[i][0],hex:HUMC[i][1],skin:HUMC[i][2],bot:false,remote:h.id!==myId(),me:h.id===myId()}));
     BOTS.slice(0,4-ents.length).forEach(([n,c,css,sk],i)=>ents.push({id:'bot'+i,name:n,color:css,hex:c,skin:sk,bot:true}));
     ents=ents.map(e=>({...e,kills:0,points:0,dmg:0,wins:0}));ents.forEach(e=>{if(e!==ents[0])e.model=person(e.hex,e.skin)});
-    round=0;feed=[];newRound();say('fpsMsg','Match on! Take everyone down');last=now();resume();btns()}
+    round=0;feed=[];newRound();stopWait();say('fpsMsg','Match on! Take everyone down');last=now();resume();btns()}
   function payIn(gid){if(buy&&buy.gid===gid)return true;const b=bets.fps;if(!take(b)){toast('Not enough money for that bet');buy={gid,amt:0};return false}buy={gid,amt:b};toast(`You paid ${fmt(b)} to play. Good luck!`);return true}
   function hostMsg(id,m){const e=ents.find(x=>x.id===id&&x.remote);
     if(m.t==='in'&&e&&net.phase==='match'){if(state==='play'&&e.alive){e.x=+m.x;e.z=+m.z;e.feet=+m.f;e.yaw=+m.y;e.pitch=+m.p;e.moving=!!m.mv;e.inFire=!!m.fi;if(m.rl)reload(e)}else e.inFire=false}
@@ -4681,7 +4687,7 @@ const Shooter=(()=>{
     if(e&&net.phase==='match'&&state!=='over'){e.left=true;e.inFire=false;if(e.alive){e.alive=false;e.hp=0;e.diedAt=now()}addFeed(`${name} left the match`,'#ffb0a8')}
     if(net.phase!=='match'&&net.humans.length<2){net.phase='wait';net.lobbyTxt='Waiting for other players to join…'}toast(`${name} left`)}
   function netOver(order){lockBet('#fpsBet',true);settle(order.map(e=>e.id));
-    if(isHost())setTimeout(()=>{if(!isHost())return;net.phase=net.humans.length>=2?'lobby':'wait';net.deadline=Date.now()+LOBBY_MS;net.lobbyTxt=net.phase==='lobby'?'Next match soon…':'Waiting for other players to join…';state='idle';btns()},9000)}
+    if(isHost())setTimeout(()=>{if(!isHost())return;if(net.humans.length<2){leaveNet();say('fpsMsg','Match over! Press Queue to play again');return}net.phase='lobby';net.deadline=Date.now()+LOBBY_MS;net.lobbyTxt=net.phase==='lobby'?'Next match soon…':'Waiting for other players to join…';state='idle';btns()},9000)}
   // 1st place gets 2× their bet, 2nd gets 1.5×, 3rd and 4th get $0
   function settle(ids){const gid=net.gid;if(!buy||buy.gid!==gid||paid[gid])return;paid[gid]=1;const place=ids.indexOf(myId());
     if(place===0&&buy.amt>0){payout(buy.amt*2,buy.amt);say('fpsMsg',`You finished 1st! 2× → +${fmt(buy.amt)}`,'win');Sound.big()}
@@ -4711,7 +4717,7 @@ const Shooter=(()=>{
     for(const v of m.ev||[]){if(v.k==='tr')tracer(v.a,v.b,v.c);else if(v.k==='sp')spark(...v.p,v.c,Math.min(5,v.n));else if(v.k==='fd'){feed.unshift({t:v.t,c:v.c,at:now()});feed=feed.slice(0,5)}
       else if(v.k==='hm'&&v.id===myId()){hitMark=now()}}
     if(m.st==='over'&&m.fin){ents.final=m.fin.map(id=>ents.find(e=>e.id===id)).filter(Boolean);if(ents[0].me)settle(m.fin)}}
-  function endNet(){clearInterval(sendIv);clearInterval(snapIv);stopWait();if(tq){tq.close();tq=null}
+  function endNet(){clearInterval(sendIv);stopWait();if(tq){tq.close();tq=null}
     if(net){if(net.role==='guest'){try{net.conn.close()}catch(e){}}else net.humans.forEach(h=>{if(h.conn)h.conn.close()})}
     net=null;if(state!=='idle'){ents.forEach(e=>e.model&&scene.remove(e.model.grp));ents=[];state='idle'}firing=false;btns()}
   function leaveNet(){if(net&&isGuest()&&state==='play')try{net.conn.send({t:'quit'})}catch(e){}
