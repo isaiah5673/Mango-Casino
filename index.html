@@ -4561,7 +4561,7 @@ const Shooter=(()=>{
     if(state==='idle'){g.fillStyle='rgba(10,14,24,.45)';g.fillRect(0,0,HW,HH);g.textAlign='center';g.fillStyle='#f3cf6b';g.font=`900 60px ${UI}`;g.fillText('MANGO STRIKE',HW/2,HH/2-60);
       g.fillStyle='#fff';g.font='700 20px Inter,sans-serif';g.fillText('You vs 3 armed bots · random gun every round · 4 rounds',HW/2,HH/2-14);
       g.font='600 17px Inter,sans-serif';g.fillStyle='rgba(255,255,255,.85)';g.fillText('Climb the stairs to get on top of the boxes!',HW/2,HH/2+18);
-      g.fillText(mode==='net'?'Online: 1st ×2  ·  everyone else ×0':'1st ×2   ·   2nd ×1.5   ·   3rd ×0   ·   4th ×0',HW/2,HH/2+50);g.fillText(mode==='net'?(net?net.lobbyTxt||'Waiting for players…':'Pick your bet below, then press Queue'):'Pick your bet below, then press Start match',HW/2,HH/2+82);return}
+      g.fillText('1st ×2   ·   2nd ×1.5   ·   3rd ×0   ·   4th ×0',HW/2,HH/2+50);g.fillText(mode==='net'?(net?net.lobbyTxt||'Waiting for players…':'Pick your bet below, then press Queue'):'Pick your bet below, then press Start match',HW/2,HH/2+82);return}
     const p=ents[0],cam=camFrom();
     // name tags
     for(const e of ents){if(e===cam||!e.alive)continue;const d=Math.hypot(e.x-cam.x,e.z-cam.z);if(d>26||!sees(cam,e))continue;const s=proj(e.x,e.feet+2.5,e.z);if(!s)continue;
@@ -4598,7 +4598,7 @@ const Shooter=(()=>{
     order.forEach((e,i)=>{const y=y0+124+i*46;if(e===ents[0]&&e.me!==false){g.fillStyle='rgba(182,255,59,.1)';rr(g,x0+16,y,W-32,40,12);g.fill()}
       g.fillStyle=pc[i];g.beginPath();g.arc(x0+48,y+20,14,0,7);g.fill();g.fillStyle='#111';g.font=`900 14px ${UI}`;g.textAlign='center';g.fillText(i+1,x0+48,y+25);
       g.textAlign='left';g.fillStyle=e.color;rr(g,x0+74,y+13,6,14,3);g.fill();g.fillStyle='#fff';g.font=`800 18px ${UI}`;g.fillText(e.name,x0+90,y+26);
-      g.font=`700 13px ${UI}`;g.fillStyle=pc[i];g.fillText((net?['×2','×0','×0','×0']:['×2','×1.5','×0','×0'])[i],x0+90+g.measureText(e.name).width*1.4+14,y+26);
+      g.font=`700 13px ${UI}`;g.fillStyle=pc[i];g.fillText(['×2','×1.5','×0','×0'][i],x0+90+g.measureText(e.name).width*1.4+14,y+26);
       g.textAlign='right';g.font=`800 18px ${UI}`;g.fillStyle='#fff';g.fillText(e.kills,x0+W-170,y+26);g.fillText(e.wins,x0+W-100,y+26);g.fillStyle='#b6ff3b';g.fillText(e.points,x0+W-32,y+26)});
     g.textAlign='center';g.font=`600 13px ${UI}`;g.fillStyle='rgba(255,255,255,.55)';g.fillText(state==='over'?'Kill = 1 point  ·  Round win = 2 points':'Next round starting…',X,y0+H-16)}
   // ---------- loop ----------
@@ -4682,9 +4682,10 @@ const Shooter=(()=>{
     if(net.phase!=='match'&&net.humans.length<2){net.phase='wait';net.lobbyTxt='Waiting for other players to join…'}toast(`${name} left`)}
   function netOver(order){lockBet('#fpsBet',true);settle(order.map(e=>e.id));
     if(isHost())setTimeout(()=>{if(!isHost())return;net.phase=net.humans.length>=2?'lobby':'wait';net.deadline=Date.now()+LOBBY_MS;net.lobbyTxt=net.phase==='lobby'?'Next match soon…':'Waiting for other players to join…';state='idle';btns()},9000)}
-  // 1st place gets 2× their bet, everyone else gets $0
+  // 1st place gets 2× their bet, 2nd gets 1.5×, 3rd and 4th get $0
   function settle(ids){const gid=net.gid;if(!buy||buy.gid!==gid||paid[gid])return;paid[gid]=1;const place=ids.indexOf(myId());
     if(place===0&&buy.amt>0){payout(buy.amt*2,buy.amt);say('fpsMsg',`You finished 1st! 2× → +${fmt(buy.amt)}`,'win');Sound.big()}
+    else if(place===1&&buy.amt>0){const back=Math.round(buy.amt*1.5);payout(back,buy.amt);say('fpsMsg',`You finished 2nd! 1.5× → +${fmt(back-buy.amt)}`,'win');Sound.win()}
     else if(place>0)say('fpsMsg',`You finished ${['1st','2nd','3rd','4th'][place]}. −${fmt(buy.amt)}`,'lose'),Sound.lose()}
   // ----- guest -----
   function sendInput(){if(!isGuest())return;const p=ents[0];if(!p||!p.me||state!=='play'){net.conn.send({t:'in',fi:0});return}
