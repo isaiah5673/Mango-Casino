@@ -301,7 +301,18 @@ body.calm .newstrip{animation:none}
   .ab-h{font-size:21px}.ab-cta{font-size:12px;padding:6px 10px}.ab-timer{font-size:10.5px;padding:3px 7px}.menu.hp-menu .btn{font-size:13px;padding:0 4px}.ab-kick{font-size:9px}}
 /* advent calendar */
 .advfelt{background:radial-gradient(90% 70% at 50% 30%,#8a1424 0%,#4a0610 100%)!important}
-.advhead{text-align:center;margin-bottom:14px}
+.advfelt{position:relative;overflow:hidden;border:2px solid #ffd54a!important;box-shadow:inset 0 0 0 5px rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.28)}
+.advfelt:before{content:'✦  ✧  ❄  ✦  ❄  ✧  ✦';display:block;text-align:center;letter-spacing:.8em;color:#ffe27a;font-size:17px;padding:8px 4px 2px;text-shadow:0 0 12px #ffd54a}
+.advhead{text-align:center;margin:0 auto 16px;padding:14px 12px 12px;max-width:760px;border:1px solid rgba(255,213,74,.55);border-radius:18px;background:linear-gradient(135deg,rgba(10,50,30,.72),rgba(90,8,22,.72));box-shadow:0 8px 22px rgba(0,0,0,.22)}
+.advhead:before{content:'🎁  ✨  MERRY MANGO-MAS  ✨  🎁';display:block;color:#ffe27a;font:900 12px Inter,sans-serif;letter-spacing:.13em;margin-bottom:8px}
+.advhead .advtimer{border:1px solid rgba(255,226,122,.65);box-shadow:0 0 18px rgba(255,213,74,.16)}
+.advgrid{padding:12px;border:1px solid rgba(255,213,74,.35);border-radius:18px;background:linear-gradient(135deg,rgba(5,35,18,.45),rgba(40,4,12,.4));box-shadow:inset 0 0 24px rgba(0,0,0,.25)}
+.door{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 5px 12px rgba(0,0,0,.24);transition:transform .16s,filter .16s}
+.door:not(.locked):not(.opened):hover{transform:translateY(-3px) scale(1.025);filter:brightness(1.12)}
+.door.opened{background:linear-gradient(145deg,rgba(255,213,74,.18),rgba(0,0,0,.48))!important}
+.door.opened:after{content:'✓';position:absolute;right:5px;top:4px;color:#ffe27a;font:900 12px Inter,sans-serif;text-shadow:0 1px 4px #000}
+.advhead .small{max-width:650px;margin:8px auto 0!important;line-height:1.5}
+.dialog#advDlg .packbox{border:2px solid #ffd54a;background:radial-gradient(circle at 50% 0%,#5a1830,#101b20 72%);box-shadow:0 0 0 5px rgba(255,213,74,.12),0 18px 50px rgba(0,0,0,.55)}.dialog#advDlg .packbox:before{content:'✦  ❄  ✦  🎄  ✦  ❄  ✦';display:block;color:#ffe27a;letter-spacing:.45em;margin-bottom:8px}
 .advtimer{display:inline-block;font:800 17px Inter,sans-serif;background:rgba(0,0,0,.35);padding:8px 16px;border-radius:999px;font-variant-numeric:tabular-nums}.advtimer b{color:#ffe27a}
 .advgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;perspective:900px}
 .door{position:relative;aspect-ratio:3/4;border-radius:12px;border:2px solid rgba(255,213,74,.7);cursor:pointer;color:#fff;font:inherit;padding:6px 4px;display:grid;justify-items:center;align-content:center;gap:2px;overflow:visible;transform-style:preserve-3d}
@@ -488,6 +499,7 @@ body.calm .rs-drops{animation:none}
 .packwin{min-height:1.3em;font-weight:800;margin-bottom:6px}.packwin small{display:block;font-weight:600;opacity:.8}
 .odds{list-style:none;margin:0;padding:0;display:grid;gap:5px;text-align:left}
 .odds li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;background:rgba(0,0,0,.28);border-radius:10px;padding:7px 12px;font-weight:800;border-left:5px solid var(--rc)}
+.odds li.rainbow{border-left:5px solid #ff3df5;border-image:linear-gradient(180deg,#ff4d4d,#ffe14a,#4ee07a,#4db8ff,#c77dff) 1}.odds li.rainbow span{background:linear-gradient(90deg,#ff4d4d,#ffa64d,#fff04d,#5cff7a,#4dc3ff,#b04dff,#ff4d4d);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;animation:gshine 3s linear infinite}
 .odds li span:first-child{color:var(--rc)}.odds li span:last-child{font-variant-numeric:tabular-nums}
 body.calm .packstage .pk.shake,body.calm .reveal{animation:none}
 .giftamt{font:900 44px "Playfair Display",serif;color:var(--gold);min-height:52px;font-variant-numeric:tabular-nums}
@@ -720,6 +732,14 @@ body.calm .fx-spin,body.calm .fx-rspin,body.calm .fx-pulse,body.calm .fx-zap,bod
 .devgive{display:grid;gap:6px;margin:14px 0 6px;padding:12px;border-radius:14px;background:rgba(0,0,0,.28);text-align:left}
 .devin{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:2px solid rgba(243,207,107,.45);background:rgba(0,0,0,.35);color:#fff;font:700 15px Inter,sans-serif}
 .devgive .devrow{flex-wrap:nowrap}@media(max-width:480px){.devgive .devrow{flex-wrap:wrap}.devin{flex:1 1 100%}}
+
+/* Animated galaxy outline for Ultra badge frames */
+@keyframes ultragalaxy{0%{background-position:0% 50%;filter:hue-rotate(0deg)}50%{background-position:100% 50%;filter:hue-rotate(35deg)}100%{background-position:200% 50%;filter:hue-rotate(0deg)}}
+.av>svg.avt{z-index:5}
+.av.ultra-frame{isolation:isolate}
+.av.ultra-frame:before{content:"";position:absolute;z-index:3;inset:0;border-radius:50%;padding:4px;background:linear-gradient(115deg,#ff3df5,#654bff,#22d3ee,#8b5cf6,#ff3df5,#1d4ed8,#ff3df5);background-size:300% 300%;animation:ultragalaxy 4s linear infinite;pointer-events:none; -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;box-shadow:0 0 14px rgba(147,51,234,.7)}
+.av.ultra-frame:after{content:"";position:absolute;z-index:2;inset:1px;border-radius:50%;box-shadow:0 0 13px rgba(34,211,238,.32),inset 0 0 9px rgba(168,85,247,.22);pointer-events:none}
+body.calm .av.ultra-frame:before{animation:none}
 /* ===== Ultra rarity + Season 1 ===== */
 @keyframes ultrash{0%{background-position:0 50%}100%{background-position:300% 50%}}
 .rar.ultra{background:linear-gradient(90deg,#ff3df5,#7a5cff,#2bd9ff,#5cff7a,#ffd54a,#ff3df5) 0 50%/300% 100%;color:#fff;border-color:#fff!important;text-shadow:0 1px 2px #000,0 0 6px #ff3df5;animation:ultrash 3s linear infinite;box-shadow:0 0 12px rgba(255,61,245,.6)}
@@ -962,7 +982,7 @@ body.calm .rw.ready{animation:none}
 </div></div>
 
 <div class="dialog" id="advDlg" hidden role="dialog" aria-modal="true" aria-labelledby="advDTitle"><div class="packbox">
-  <h3 id="advDTitle" class="sign" style="font-size:28px;margin:0"></h3>
+  <h3 id="advDTitle" class="sign" style="font-size:28px;margin:0">🎁 Your Advent Surprise</h3>
   <div class="packstage" id="advStage"></div>
   <div class="packwin" id="advWin" aria-live="polite"></div>
   <div class="row"><button class="btn" id="advOk">Yay!</button></div>
@@ -1472,7 +1492,7 @@ body.calm .rw.ready{animation:none}
 
   <!-- ADVENT CALENDAR -->
   <section id="v-pass" hidden>
-    <h2>⭐ Mango Pass <span class="ps-season">Season 1</span></h2>
+    <h2>Mango Pass <span class="ps-season">Season 1</span></h2>
     <div class="felt passfelt">
       <div class="ps-top">
         <div class="ps-lv"><b id="psLv">Level 0</b><small id="psXp">0 / 5.000 XP</small></div>
@@ -1481,7 +1501,7 @@ body.calm .rw.ready{animation:none}
       </div>
       <p class="small" id="psNote" style="margin:-4px 0 0">Win games to earn XP. Free rewards unlock every 200 XP. Mango Pass owners get a reward every 100 XP, better rewards, and the <b>Ultra</b> badge at the end.</p>
       <div class="ps-packs" id="psPacks" hidden></div>
-      <div class="ps-trackwrap"><div class="ps-labels" aria-hidden="true"><span class="lp">⭐ MANGO PASS</span><span></span><span class="lf">FREE</span></div><div class="ps-track" id="psTrack"></div></div>
+      <div class="ps-trackwrap"><div class="ps-labels" aria-hidden="true"><span class="lp">MANGO PASS</span><span></span><span class="lf">FREE</span></div><div class="ps-track" id="psTrack"></div></div>
       <details class="ps-how"><summary>How to earn XP</summary><div class="ps-xpg" id="psHow"></div><p class="small" style="margin:8px 0 0">Bets under $100 don't earn XP. Longer games give more XP.</p></details>
     </div>
   </section>
@@ -1972,6 +1992,14 @@ TITLES.push(...[{id:'tx_elf',name:"Santa's Elf",sty:0},{id:'tx_snow',name:'Snow 
   .map(x=>({...x,kind:'title',rar:5,tier:x.sty,ex:true,sell:true,xm:true,price:X26(x.sty)})));
 BACKS.push(...[{id:'cb_xsweater',name:'Ugly Sweater',tier:0},{id:'cb_xwrap',name:'Gift Wrap',tier:1},{id:'cb_xsnow',name:'Snowflakes',tier:2},{id:'cb_xtree',name:'Christmas Trees',tier:3},{id:'cb_xnorth',name:'Northern Lights',tier:4}]
   .map(x=>({...x,kind:'back',rar:5,ex:true,sell:true,xm:true,price:X26(x.tier)})));
+// Season 1 Finale pack exclusives: five Ultra badge frames
+FRAMES.push(...[
+  {id:'s1f_royal',name:'Royal Flush',rar:6,price:0,ex:true,s1f:true},
+  {id:'s1f_jackpot',name:'Jackpot 777',rar:6,price:0,ex:true,s1f:true},
+  {id:'s1f_dice',name:'Lucky Dice',rar:6,price:0,ex:true,s1f:true},
+  {id:'s1f_roulette',name:'Roulette Table',rar:6,price:0,ex:true,s1f:true},
+  {id:'s1f_inferno',name:'Mango Rays',rar:6,price:0,ex:true,s1f:true}
+]);
 // Season 1 Mango Pass cosmetics: only from the pass (not in the shop or packs, and they can't be sold)
 FRAMES.push(...[['s1_leaf','Mango Leaves',1],['s1_jungle','Jungle Vines',2],['s1_tropic','Tropic Ring',1],['s1_sunset','Mango Sunset',2],['s1_volcano','Mango Volcano',3],['s1_tidal','Tidal Wave',4],['s1_ultra','Mango Ultra',6]]
   .map(([id,name,rar])=>({id,name,rar,price:0,ex:true,s1:true})));
@@ -1997,6 +2025,7 @@ const BOOSTS=[{id:'dbl',name:'Money Doubler',mins:10,price:15000000,desc:'Every 
 let shopData={owned:[],eq:null,eqTitle:null,eqBack:null,eqGrad:null};
 try{const d=JSON.parse(Store.getItem('casino-shop')||'null');if(d&&Array.isArray(d.owned)){const own=d.owned.filter(x=>itemById(x));
   const ok=(id,k)=>own.includes(id)&&itemById(id).kind===k?id:null;shopData={owned:own,eq:ok(d.eq,'frame'),eqTitle:ok(d.eqTitle,'title'),eqBack:ok(d.eqBack,'back'),eqGrad:ok(d.eqGrad,'grad')}}}catch(e){}
+try{if(profile&&profile.devAll){const have=new Set(shopData.owned);ALLITEMS.forEach(x=>have.add(x.id));shopData.owned=[...have]}}catch(e){} // Unlock all goodies: new items show up too
 const saveShop=()=>{try{Store.setItem('casino-shop',JSON.stringify(shopData))}catch(e){}};
 let boostUntil=0,triUntil=0;try{boostUntil=+Store.getItem('casino-boost')||0;triUntil=+Store.getItem('casino-boost3')||0}catch(e){}
 const devFlag=k=>{try{return !!(profile&&profile[k])}catch(e){return false}};
@@ -2026,6 +2055,49 @@ function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#$
   const crown=(cy,w)=>`${lg('cr',['#fff6b0','#f3c400','#a87000'],0,1)}<path d="M${50-w} ${cy+10}l-3-14 ${w*.45} 7 ${w*.55}-11 ${w*.55} 11 ${w*.45}-7-3 14z" fill="${F('cr')}" stroke="#7a5200" stroke-width="1.2" stroke-linejoin="round"/><rect x="${50-w}" y="${cy+9}" width="${w*2}" height="3.5" rx="1" fill="#c99412"/><circle cx="50" cy="${cy-1}" r="2.2" fill="#ff4d6d"/><circle cx="${50-w*.55}" cy="${cy+5}" r="1.6" fill="#5ea8ff"/><circle cx="${50+w*.55}" cy="${cy+5}" r="1.6" fill="#5cf2a8"/>`;
   const wing=(col1,col2,dark)=>{const side=sx=>`<g transform="translate(50 50) scale(${sx} 1)"><path d="M26-4C38-20 50-22 50-22C46-12 48-6 46 0C44 6 40 10 34 12C30 13 27 12 25 10" fill="${F('w')}" stroke="${dark}" stroke-width="1"/>`+[0,1,2,3].map(i=>`<path d="M${30+i*4} ${-8+i*5}C${38+i*3} ${-12+i*5} ${44+i} ${-12+i*6} ${47-i} ${-8+i*5}" fill="none" stroke="${dark}" stroke-width=".8" opacity=".6"/>`).join('')+`</g>`;return lg('w',[col1,col2],1,1)+side(1)+side(-1)};
   switch(id){
+    case's1f_royal':{ // Royal Flush: spinning ring of suits on a green-felt band, gold rims, crown (center stays empty)
+      const suits=ring(12,44,(x,y,r,i)=>`<text x="${x.toFixed(1)}" y="${(y+2.7).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${i%2?'#ff5a6a':'#ffffff'}">${'♠♥♣♦'[i%4]}</text>`);
+      const dots=ring(24,44,(x,y,r,i)=>i%2?'':`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="#ffe27a"/>`);
+      return{back:`<radialGradient id="${u}rf"><stop offset=".55" stop-color="#2fd98a" stop-opacity="0"/><stop offset=".82" stop-color="#2fd98a" stop-opacity=".55"/><stop offset="1" stop-color="#2fd98a" stop-opacity="0"/></radialGradient><g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('rf')}"/></g>`,
+        front:lg('rfg',['#fff6b0','#f3c400','#a87000','#ffe27a'],1,1)+`<circle cx="50" cy="50" r="44" fill="none" stroke="#052e1c" stroke-width="9.5"/><circle cx="50" cy="50" r="48.6" fill="none" stroke="${F('rfg')}" stroke-width="1.6"/><circle cx="50" cy="50" r="39.4" fill="none" stroke="${F('rfg')}" stroke-width="1.6"/>`+
+          `<g class="fx-spin">${suits}</g><g class="fx-rspin" opacity=".9">${dots}</g>`+
+          `<g class="fx-pulse">${star(13,22,3.2,'#fff')+star(87,22,3.2,'#ffe27a')+star(13,78,2.6,'#ffe27a')+star(87,78,3.2,'#fff')}</g>`+crown(4,12)};
+    }
+    case's1f_jackpot':{ // Jackpot 777: chasing marquee bulbs on a red-and-gold band with a 777 plaque (center stays empty)
+      const bulb=(x,y,c)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.5" fill="${c}" stroke="#7a4a00" stroke-width=".6"/>`;
+      const coins=ring(6,44,(x,y,r,i)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})"><path d="M-1.6 -1.2q1.6-2 3.2 0M-1.6 1.2q1.6 2 3.2 0" stroke="#7a4a00" stroke-width=".5" fill="none"/></g>`);
+      return{back:`<radialGradient id="${u}jp"><stop offset=".55" stop-color="#ff3b4a" stop-opacity="0"/><stop offset=".82" stop-color="#ffb300" stop-opacity=".6"/><stop offset="1" stop-color="#ff3b4a" stop-opacity="0"/></radialGradient><g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('jp')}"/></g>`,
+        front:lg('jpg',['#fff6b0','#f3c400','#a87000','#ffe27a'],1,1)+`<circle cx="50" cy="50" r="44" fill="none" stroke="#5a0612" stroke-width="9.5"/><circle cx="50" cy="50" r="48.6" fill="none" stroke="${F('jpg')}" stroke-width="1.6"/><circle cx="50" cy="50" r="39.4" fill="none" stroke="${F('jpg')}" stroke-width="1.6"/>`+
+          `<g class="fx-blinkA">${ring(20,44,(x,y,r,i)=>i%2?'':bulb(x,y,'#fff3a8'))}</g><g class="fx-blinkB">${ring(20,44,(x,y,r,i)=>i%2?bulb(x,y,'#ffb300'):'')}</g>`+
+          `<g class="fx-pulse">${star(13,24,3.2,'#fff')+star(87,76,3.2,'#fff')+star(87,24,2.6,'#ffe27a')+star(13,76,2.6,'#ffe27a')}</g>`+
+          ``,top:`<g transform="translate(50 6.5)"><rect x="-19" y="-8" width="38" height="16" rx="7.5" fill="#8a0a1a" stroke="${F('jpg')}" stroke-width="1.5"/><text y="4.4" text-anchor="middle" font-size="12.5" font-weight="900" font-family="Inter,Arial" letter-spacing=".6" fill="#ffe27a" stroke="#4a0008" stroke-width=".5">777</text></g>`};
+    }
+    case's1f_dice':{ // Lucky Dice: spinning ring of casino chips with a pair of dice on the rim (center stays empty)
+      const pip=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.15" fill="#2a0f55"/>`;
+      const die=(x,y,rot,pips)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})"><rect x="-6.5" y="-6.5" width="13" height="13" rx="3" fill="#fff" stroke="#3b1a6b" stroke-width="1.3"/>${pips}</g>`;
+      const d5=pip(-3.2,-3.2)+pip(3.2,-3.2)+pip(0,0)+pip(-3.2,3.2)+pip(3.2,3.2),d2=pip(-3.2,-3.2)+pip(3.2,3.2);
+      const chips=ring(10,44,(x,y,r,i)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})"><circle r="5" fill="${['#e11d2e','#2563eb','#16a34a','#1b1b1f','#a855f7'][i%5]}" stroke="#fff" stroke-width="1.5" stroke-dasharray="2.2 2"/><circle r="2.3" fill="none" stroke="#fff" stroke-width=".7"/></g>`);
+      return{back:`<radialGradient id="${u}dc"><stop offset=".55" stop-color="#c05cff" stop-opacity="0"/><stop offset=".82" stop-color="#c05cff" stop-opacity=".6"/><stop offset="1" stop-color="#c05cff" stop-opacity="0"/></radialGradient><g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('dc')}"/></g>`,
+        front:`<circle cx="50" cy="50" r="44" fill="none" stroke="#1a0638" stroke-width="10"/><g class="fx-pulse"><circle cx="50" cy="50" r="48.8" fill="none" stroke="#ff6df0" stroke-width="1.8"/><circle cx="50" cy="50" r="39.2" fill="none" stroke="#7ffcff" stroke-width="1.8"/></g>`+
+          `<g class="fx-spin">${chips}</g>`+
+          `<g class="fx-pulse">${die(50+44*Math.cos(Math.PI*1.25),50+44*Math.sin(Math.PI*1.25),-16,d5)}${die(50+44*Math.cos(Math.PI*.25),50+44*Math.sin(Math.PI*.25),18,d2)}</g>`+
+          `<g class="fx-pulse">${star(87,22,3,'#fff')+star(13,78,3,'#fff')}</g>`};
+    }
+    case's1f_roulette':{ // Roulette Table: spinning red/black pocket ring, orbiting ball, gold diamonds (center stays empty)
+      let pockets='';const R=43,N=24;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,c=i===0?'#16a34a':i%2?'#b3121f':'#15151a';
+        pockets+=`<path d="M${(50+Math.cos(a0)*R).toFixed(2)} ${(50+Math.sin(a0)*R).toFixed(2)}A${R} ${R} 0 0 1 ${(50+Math.cos(a1)*R).toFixed(2)} ${(50+Math.sin(a1)*R).toFixed(2)}" fill="none" stroke="${c}" stroke-width="7.5"/>`}
+      const seps=ring(N,43,(x,y,r)=>`<path d="M-.5 -3.9h1v7.8h-1z" fill="#f3d27a" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(r+(360/N)/2).toFixed(1)})"/>`);
+      const dia=ring(4,47.6,(x,y,r)=>`<path d="M0-4L2.6 0 0 4-2.6 0z" fill="#ffd166" stroke="#a87000" stroke-width=".8" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})"/>`);
+      return{back:`<radialGradient id="${u}rl"><stop offset=".55" stop-color="#2fd98a" stop-opacity="0"/><stop offset=".82" stop-color="#ffd166" stop-opacity=".5"/><stop offset="1" stop-color="#2fd98a" stop-opacity="0"/></radialGradient><g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('rl')}"/></g>`,
+        front:lg('rlg',['#fff6b0','#f3c400','#a87000','#ffe27a'],1,1)+`<circle cx="50" cy="50" r="43" fill="none" stroke="#06150d" stroke-width="10"/><g class="fx-rspin">${pockets}${seps}</g><circle cx="50" cy="50" r="38.6" fill="none" stroke="${F('rlg')}" stroke-width="1.6"/><circle cx="50" cy="50" r="47.6" fill="none" stroke="${F('rlg')}" stroke-width="1.2"/>`+
+          `<g class="fx-spin"><circle cx="50" cy="${(50-36.2).toFixed(1)}" r="2.6" fill="#fff" stroke="#9aa3b0" stroke-width=".7"/><circle cx="49.2" cy="${(50-37).toFixed(1)}" r=".8" fill="#fff"/></g>`+
+          `<g class="fx-pulse">${dia}</g><g class="fx-pulse">${star(13,24,3,'#fff')+star(87,76,3,'#fff')}</g>`};
+    }
+    case's1f_inferno':{ // Mango Rays: golden mango with radiant tropical sun
+      return{back:rg('mr',['#ffef99','#ffad33','#ed6b22','#5d1c3b'])+`<circle cx="50" cy="50" r="50" fill="${F('mr')}"/>`,
+        front:`<g class="fx-spin">${ring(20,45,(x,y,r,i)=>`<path d="M50 50L${50+Math.cos((r-90)*Math.PI/180)*(i%2?38:45)} ${50+Math.sin((r-90)*Math.PI/180)*(i%2?38:45)}L${50+Math.cos((r-84)*Math.PI/180)*(i%2?38:45)} ${50+Math.sin((r-84)*Math.PI/180)*(i%2?38:45)}z" fill="#fff0a6" opacity=".9"/>`)}</g><circle cx="50" cy="50" r="31" fill="#ffbd32" stroke="#fff3b0" stroke-width="3"/><path d="M50 25c14 0 23 12 20 25-2 12-15 21-27 16-13-5-17-19-10-30 4-7 10-11 17-11z" fill="#ff8b1f" stroke="#a93d12" stroke-width="2"/><path d="M52 26q8-12 18-8-4 10-18 8z" fill="#42a85a" stroke="#1d6639" stroke-width="1.5"/><path d="M36 53q12-12 28-3" fill="none" stroke="#ffe58a" stroke-width="3" stroke-linecap="round"/>`};
+    }
+
     case'dots':return{front:ring(24,43,(x,y,r,i)=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${i%2?'#fff':'#f3cf6b'}"/>`)};
     case'mint':return{front:`<circle cx="50" cy="50" r="38" fill="none" stroke="#5cf2a8" stroke-width="2.5"/><circle cx="50" cy="50" r="44" fill="none" stroke="#5cf2a8" stroke-width="1.5" opacity=".7"/>`};
     case'gold':return{front:lg('g',['#fff3a8','#e0a919','#8a5a00','#ffe27a'])+`<circle cx="50" cy="50" r="40" fill="none" stroke="${F('g')}" stroke-width="6"/><circle cx="50" cy="50" r="40" fill="none" stroke="#fff" stroke-width="1" opacity=".5" stroke-dasharray="20 40"/>`};
@@ -2187,7 +2259,8 @@ function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#$
       front:`<g class="fx-pulse"><circle cx="50" cy="50" r="36" fill="none" stroke="#fff6b0" stroke-width="2.4"/></g><g class="fx-rspin">${ring(8,43,(x,y,r)=>mango(x,y,.7,r))}</g>`+crown(2,17)+ring(4,48,(x,y)=>star(x,y,3.4,'#fff'))};
   }return null}
 function avatar(t,f){const F=frameSVG(f);
-  return `<span class="av${F?'':' nof'}">${F&&F.back?`<svg class="avb" viewBox="0 0 100 100" aria-hidden="true">${F.back}</svg>`:''}<span class="avi">${tierIcon(t)}</span>${F&&F.front?`<svg class="avf" viewBox="0 0 100 100" aria-hidden="true">${F.front}</svg>`:''}</span>`}
+  const ultra=!!(f&&FRAMES.some(x=>x.id===f&&x.rar===6));
+  return `<span class="av${F?'':' nof'}${ultra?' ultra-frame':''}">${F&&F.back?`<svg class="avb" viewBox="0 0 100 100" aria-hidden="true">${F.back}</svg>`:''}<span class="avi">${tierIcon(t)}</span>${F&&F.front?`<svg class="avf" viewBox="0 0 100 100" aria-hidden="true">${F.front}</svg>`:''}${F&&F.top?`<svg class="avt" viewBox="0 0 100 100" aria-hidden="true">${F.top}</svg>`:''}</span>`}
 
 // ---- today's stock: picked from the date, so it changes at midnight ----
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -2240,8 +2313,8 @@ $('v-shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.buy)buy(b.dataset.buy);else if(b.dataset.equip)equip(b.dataset.equip,true);else if(b.dataset.unequip)equip(b.dataset.unequip,false);else if(b.dataset.boost)buyBoost(b.dataset.boost)});
 let wTab='frame';
 // selling: you get back half of the item's shop price
-const sellPrice=f=>Math.floor((f.price||0)/2);
-const sellBtn=f=>devFlag('devAll')?'':(f.ex&&!f.sell)||!f.price?'<span class="nosell">Can\'t be sold</span>':`<button class="sell" data-sell="${f.id}" aria-label="Sell ${f.name} for ${fmt(sellPrice(f))}">Sell ${fmt(sellPrice(f))}</button>`;
+const sellPrice=f=>f.rar===6?250000000:Math.floor((f.price||0)/2);
+const sellBtn=f=>devFlag('devAll')?'':(f.ex&&!f.sell&&f.rar!==6)||(!f.price&&f.rar!==6)?'<span class="nosell">Can\'t be sold</span>':`<button class="sell" data-sell="${f.id}" aria-label="Sell ${f.name} for ${fmt(sellPrice(f))}">Sell ${fmt(sellPrice(f))}</button>`;
 let sellSure=null,sellT=0;
 const WLIST={frame:FRAMES,title:TITLES,back:BACKS,grad:GRADS},WNAME={frame:'Badge frames',title:'Titles',back:'Card backs',grad:'Chat colors'},WLOW={frame:'badge frames',title:'titles',back:'card backs',grad:'chat colors'};
 function renderGoods(t){const L=WLIST[wTab],cur=shopData[slotOf(wTab)];
@@ -2270,6 +2343,9 @@ $('pGoods').addEventListener('click',e=>{const sb=e.target.closest('[data-sell]'
 // ---- cosmetic packs: pay, roll a rarity, get a random item of that rarity ----
 // odds are in % for Common, Rare, Epic, Legendary, Mythic (they must add up to 100)
 const PACKS=[
+  {id:'s1finale',name:'Season 1 Finale',price:500000000,special:true,odds:[0,0,0,0,0,0,100],
+    desc:'Five exclusive Ultra badge frames with animated galaxy outlines: 100% Ultra! Every opening gives one!',label:'S1 FINALE',c:['#a855f7','#10142f','#20d9e8'],ink:'#fff',
+    pool:()=>FRAMES.filter(f=>f.s1f)},
   {id:'xmas',name:'Christmas Pack',price:50000000,special:true,odds:[0,0,0,0,0,100],desc:`${XMAS.length} Christmas 2026 frames, titles and card backs, all equally likely`,label:'XMAS',c:['#4be07a','#1a7a3a','#08321a'],ink:'#fff',pool:()=>XMAS},
   {id:'grads',name:'Gradients Pack',price:150000000,odds:[50,30,14,5,1],desc:'A gradient color for your chat messages (16 to collect)',label:'COLORS',c:['#ffb347','#c33cff','#22227a'],ink:'#fff',pool:()=>GRADS},
   {id:'misc',name:'Misc Pack',price:1000000,odds:[45,35,17,2.9,0.1],desc:'A random badge frame, title or card back',label:'MISC',c:['#2bd99a','#0e7a58','#063a2a'],ink:'#eafff6',pool:MISC},
@@ -2283,6 +2359,7 @@ function packSVG(p,big){const u='pk'+p.id+(big?'b':'s')+(++fxUid),[c1,c2,c3]=p.c
     :p.id==='xmas'?`<g transform="translate(50 70)"><path d="M0-30L12-14H6L16 0H9L20 14H-20L-9 0H-16L-6-14H-12z" fill="#fff" stroke="${c3}" stroke-width="1.5" stroke-linejoin="round"/><rect x="-3" y="14" width="6" height="6" fill="#8a5a2a"/><path d="M0-37l2 4 4.5.4-3.4 3 1 4.4L0-27.5l-4.1 2.3 1-4.4-3.4-3 4.5-.4z" fill="#ffd54a"/><circle cx="-4" cy="-10" r="2" fill="#e8243a"/><circle cx="5" cy="-3" r="2" fill="#4aa8ff"/><circle cx="-7" cy="6" r="2" fill="#ffd54a"/><circle cx="8" cy="9" r="2" fill="#e8243a"/></g>`
     :p.id==='grads'?`<g transform="translate(50 66)"><defs><linearGradient id="${u}r" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffd54a"/><stop offset=".5" stop-color="#5cff7a"/><stop offset=".75" stop-color="#4dc3ff"/><stop offset="1" stop-color="#ff6ad5"/></linearGradient></defs><circle r="22" fill="url(#${u}r)" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="19" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1">Aa</text></g>`
     :p.id==='backs'?`<g transform="translate(50 66)"><rect x="-17" y="-22" width="26" height="36" rx="4" fill="#fff" transform="rotate(-14)"/><rect x="-10" y="-20" width="26" height="36" rx="4" fill="${c2}" stroke="#fff" stroke-width="2.5" transform="rotate(10)"/><path d="M-3-12l12 0M-3-6l12 0M-3 0l12 0M-3 6l12 0" stroke="${c1}" stroke-width="2" transform="rotate(10)"/></g>`
+    :p.id==='s1finale'?`<g transform="translate(50 66)"><circle r="34" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="3 4"/><circle r="24" fill="#17123d" stroke="#d8b4fe" stroke-width="3"/><path d="M0-34L7-12 28-21 15 0 29 17 7 13 0 35-7 13-29 17-15 0-28-21-7-12z" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">S1</text></g>`
     :p.id==='titles'?`<g transform="translate(50 66)"><path d="M-26-6h52v14h-52z" fill="#fff"/><path d="M-26-6l-8 7 8 7M26-6l8 7-8 7" fill="#ffd54a"/><path d="M-14-24l6 8 8-12 8 12 6-8 2 14h-32z" fill="#ffd54a" stroke="#a87000" stroke-width="1.5" stroke-linejoin="round"/><path d="M-16 1h32" stroke="${c2}" stroke-width="3" stroke-linecap="round"/></g>`
     :`<g transform="translate(50 66)"><circle r="21" fill="none" stroke="#ffd54a" stroke-width="5" stroke-dasharray="6 3"/><circle r="13" fill="#fff"/><path d="M0-8l2.4 5 5.6.8-4 4 1 5.6L0 4.8-5 7.4l1-5.6-4-4 5.6-.8z" fill="${c2}"/><rect x="18" y="-26" width="15" height="21" rx="2.5" fill="#fff" stroke="${c2}" stroke-width="2" transform="rotate(18 25 -15)"/></g>`;
   return `<svg class="pk" viewBox="0 0 100 140" aria-hidden="true"><defs><linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".5" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient>
@@ -2303,14 +2380,14 @@ let packCur=null,packBusy=false;
 function showPack(id){const p=PACKS.find(x=>x.id===id);if(p)showPackObj(p)}
 function showPackObj(p){packCur=p;packBusy=false;Sound.click();
   $('packTitle').textContent=p.name;$('packStage').innerHTML=packSVG(p,1);$('packWin').innerHTML='';
-  $('packOdds').innerHTML=p.odds.map((o,i)=>o?`<li style="--rc:${RAR[i][1]}"><span>${i===5?'🎄 Christmas 2026 (any item)':RAR[i][0]}</span><span>${pct(o)}</span></li>`:'').join('');
+  $('packOdds').innerHTML=p.odds.map((o,i)=>o?`<li class="${i===6?'rainbow':''}" style="--rc:${RAR[i][1]}"><span>${i===5?'🎄 Christmas 2026 (any item)':i===6?'🌈 Ultra badge frame':RAR[i][0]}</span><span>${pct(o)}</span></li>`:'').join('');
   packBtn();$('packDlg').hidden=false;$('packGo').focus()}
 function packBtn(again){const p=packCur;if(!p)return;const b=$('packGo');
   if(p.free){b.textContent=p.used?'Opened!':'Open · FREE';b.disabled=packBusy||p.used}
   else if(p.daily){const l=xdLeft();b.textContent=l>0?`Next free pack in ${clock(l)}`:'Open · FREE';b.disabled=packBusy||l>0}
   else{b.textContent=(again?'Open another · ':'Open · ')+fmt(p.price);b.disabled=packBusy||money<p.price}$('packClose').disabled=packBusy}
 function rollPack(p){let r=rand()*100,rar=p.odds.length-1;for(let i=0;i<p.odds.length;i++){if(r<p.odds[i]){rar=i;break}r-=p.odds[i]}
-  const okI=f=>(p.special||!f.ex)&&f.price>0;let pool=p.pool().filter(f=>f.rar===rar&&okI(f));
+  const okI=f=>p.special?true:(!f.ex&&f.price>0);let pool=p.pool().filter(f=>f.rar===rar&&okI(f));
   for(let k=rar;!pool.length&&k>=0;k--)pool=p.pool().filter(f=>f.rar===k&&okI(f));
   const fresh=pool.filter(f=>!shopData.owned.includes(f.id)),from=fresh.length?fresh:pool;return from[Math.floor(rand()*from.length)]}
 function openPack(){const p=packCur;if(!p||packBusy)return;
@@ -5192,7 +5269,7 @@ const MPass=(()=>{const SEASON=1,STEP=100,MAX=5000,PRICE=500000000,KEY='casino-p
     showPackObj({...pk,price:0,free:true,used:false,onOpen:()=>{const at=d.packs.indexOf(id);if(at>=0)d.packs.splice(at,1);save();render()}})}
   function render(){if(!d)load();const L=lv(),x=Math.min(d.xp,MAX);
     $('psLv').textContent=L>=50?'Level 50 · MAX':`Level ${L}`;$('psXp').textContent=`${fmt(x).replace('$','')} / ${fmt(MAX).replace('$','')} XP`;$('psFill').style.width=(x/MAX*100)+'%';
-    $('psOwn').innerHTML=d.prem?'<span class="ps-owned">⭐ Mango Pass owned</span>':`<button class="btn goldbtn" id="psBuy">⭐ Unlock Mango Pass · ${short(PRICE)}</button>`;
+    $('psOwn').innerHTML=d.prem?'<span class="ps-owned">Mango Pass owned</span>':`<button class="btn goldbtn" id="psBuy">Unlock Mango Pass · ${short(PRICE)}</button>`;
     if(!d.prem)$('psBuy').onclick=()=>{Sound.click();buy()};
     const pk=$('psPacks');pk.hidden=!d.packs.length;const kinds=[...new Set(d.packs)];pk.innerHTML=d.packs.length?`<b>Your packs:</b>`+kinds.map(id=>{const n=d.packs.filter(x=>x===id).length;return `<button class="ps-pk" data-pk="${d.packs.indexOf(id)}" title="${packOf(id).name}">${packSVG(packOf(id),0)}<span>Open</span>${n>1?`<em>×${n}</em>`:''}</button>`}).join(''):'';
     let h='';for(let k=1;k<=MAX/STEP;k++){
