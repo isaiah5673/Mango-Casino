@@ -894,6 +894,14 @@ body.calm .rw.ready{animation:none}
       <button class="btn red" id="devTri" aria-pressed="false">Mega Tripler: Off</button><button class="btn red" id="devZero" aria-pressed="false">Money to $0: Off</button>
       <button class="btn red" id="devRank" aria-pressed="false" style="grid-column:1/-1">DEV rank: Off</button>
       <button class="btn" id="devRain" style="grid-column:1/-1">🌧️ Rain</button>
+      <button class="btn red" id="devRig" aria-pressed="false" style="grid-column:1/-1">Increase rig: Off</button>
+    </div>
+    <div class="devgive"><b>Increase rig</b>
+      <div class="devrow two" style="grid-template-columns:1fr"><input id="devRigUser" class="devin" placeholder="Username (empty = everyone)" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-label="Username to rig, empty means everyone"></div>
+      <div class="devrow two"><input id="devRigWin" class="devin" placeholder="Win (e.g. 1)" inputmode="decimal" autocomplete="off" aria-label="Win share"><input id="devRigLose" class="devin" placeholder="Lose (e.g. 3)" inputmode="decimal" autocomplete="off" aria-label="Lose share"></div>
+      <div class="devbtns"><button class="btn green" id="devRigSave">Save</button><button class="btn red" id="devRigClear">Remove</button></div>
+      <div class="small" id="devRigMsg" aria-live="polite">Win/Lose works like odds: 1 / 3 means a win only pays out 1 time in 4 (25%). Needs the toggle above to be On. Remove with an empty username clears the setting for everyone.</div>
+      <div class="small" id="devRigList" aria-live="polite"></div>
     </div>
     <div class="devgive"><b>Send or take money from a player</b>
       <div class="devrow two"><input id="devGiveUser" class="devin" placeholder="Username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-label="Player username">
@@ -2065,7 +2073,8 @@ const clock=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/360
 
 // every win goes through here so the Money Doubler can double the profit
 const BOOST_CAP=75000000;   // the Money Doubler only boosts up to $75M of profit per win
-function payout(back,staked){let extra=0;const m=boostMult();if(m>1&&back>staked+1e-9)extra=Math.min(back-staked,BOOST_CAP)*(m-1);setMoney(money+back+extra);
+function payout(back,staked){try{const k=Rig.keep();if(k<1&&back>staked+1e-9&&Math.random()>k)back=0}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
+  let extra=0;const m=boostMult();if(m>1&&back>staked+1e-9)extra=Math.min(back-staked,BOOST_CAP)*(m-1);setMoney(money+back+extra);
   try{if(back>staked+1e-9&&staked>=100)MPass.win(curView,back/staked)}catch(e){}
   if(extra>0){toast(`${m===3?'MEGA TRIPLER':'Money Doubler'}! +${fmt(extra)} extra`);flashBoost()}return extra}
 function flashBoost(){const p=$('boostPill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
@@ -2907,7 +2916,7 @@ const Dev=(()=>{let open=false;try{open=sessionStorage.getItem('mc-dev')==='1'}c
     catch(e){M.textContent=e&&e.message?e.message:'Couldn\'t do that. Try again'}finally{bs.forEach(b=>b.disabled=false)}};
   $('devPassAdd').addEventListener('click',passBtn('add'));$('devPassCancel').addEventListener('click',passBtn('cancel'));$('devPassKeep').addEventListener('click',passBtn('keep'));
   $('devRank').addEventListener('click',()=>{profile.dev=!profile.dev;saveProfile();renderProfile();rankLbl();toast(profile.dev?'DEV rank on: it replaces your title while it\'s on':'DEV rank off: your title is back');Sound.cash()});
-  const show=()=>{guard();rankLbl();togLbl();$('devLock').hidden=open;$('devPanel').hidden=!open;$('devErr').hidden=true;$('devCode').value='';if(open)$('devMoney').value=Math.floor(money).toLocaleString('de-DE')};
+  const show=()=>{guard();rankLbl();togLbl();Rig.load().then(rigLbl);rigLbl();$('devLock').hidden=open;$('devPanel').hidden=!open;$('devErr').hidden=true;$('devCode').value='';if(open)$('devMoney').value=Math.floor(money).toLocaleString('de-DE')};
   $('devKey').addEventListener('click',()=>{if(!isOwner()){guard();return}Sound.click();show();$('devDlg').hidden=false;setTimeout(()=>(open?$('devMoney'):$('devCode')).focus(),30)});
   const codeHash=c=>{let h=Auth.sha('lucky-mango-dev:'+OWNER+':'+c);for(let i=0;i<3000;i++)h=Auth.sha(h+':'+c);return h};
   const codeOK=c=>{const saved=Store.getItem('casino-devcode');return saved?codeHash(c)===saved:Auth.sha(c)===CODE};
@@ -2937,6 +2946,18 @@ const Dev=(()=>{let open=false;try{open=sessionStorage.getItem('mc-dev')==='1'}c
   $('devNotice').addEventListener('click',async()=>{const M=$('devNoticeMsg');$('devNotice').disabled=true;M.textContent='Sending…';
     try{await Notice.send();M.textContent='Sent! Everyone playing sees the warning within about 20 seconds.';Sound.cash()}
     catch(e){M.textContent=e&&e.message?e.message:'Couldn\'t send. Try again'}finally{$('devNotice').disabled=false}});
+  // ---- Increase rig ----
+  const rigLbl=()=>{const on=Rig.on,b=$('devRig');b.textContent='Increase rig: '+(on?'On':'Off');b.setAttribute('aria-pressed',on);b.classList.toggle('green',on);b.classList.toggle('red',!on);
+    const c=Rig.cfg,pct=q=>Math.round(q.win/(q.win+q.lose)*1000)/10,rows=[];
+    if(c.def)rows.push(`Everyone: ${c.def.win} / ${c.def.lose} (wins kept ${pct(c.def)}%)`);
+    Object.keys(c.players).forEach(u=>rows.push(`${u}: ${c.players[u].win} / ${c.players[u].lose} (wins kept ${pct(c.players[u])}%)`));
+    $('devRigList').textContent=rows.length?'Current: '+rows.join(' · '):'No rig settings saved yet.'};
+  const rigSave=async(msg)=>{const M=$('devRigMsg');try{await Rig.save();M.textContent=msg;Sound.cash()}catch(e){M.textContent=e&&e.message?e.message:'Couldn\'t save. Try again'}rigLbl()};
+  $('devRig').addEventListener('click',async()=>{$('devRig').disabled=true;await Rig.load();Rig.on=!Rig.on;await rigSave(Rig.on?'Increase rig is On. Players\' wins now follow the Win / Lose settings (within about a minute).':'Increase rig is Off. Everyone plays normally again.');$('devRig').disabled=false});
+  $('devRigSave').addEventListener('click',async()=>{const u=$('devRigUser').value.trim().toLowerCase(),w=parseFloat(String($('devRigWin').value).replace(',','.')),l=parseFloat(String($('devRigLose').value).replace(',','.')),M=$('devRigMsg');
+    if(!(w>=0)||!(l>=0)||w+l<=0){M.textContent='Type a Win and a Lose number, like 1 and 3';return}
+    $('devRigSave').disabled=true;await Rig.load();Rig.setPair(u,w,l);await rigSave(`${u||'Everyone'}: ${w} / ${l}${Rig.on?'':' saved. Turn Increase rig On to use it.'}`);$('devRigSave').disabled=false});
+  $('devRigClear').addEventListener('click',async()=>{const u=$('devRigUser').value.trim().toLowerCase();$('devRigClear').disabled=true;await Rig.load();Rig.clear(u);await rigSave(`Removed the setting for ${u||'everyone'}.`);$('devRigClear').disabled=false});
   $('devBan').addEventListener('click',banDo(true));$('devUnban').addEventListener('click',banDo(false));
   const TOG={devAll:'Unlock all goodies',devGift:'Gift always ready',devTri:'Mega Tripler',devZero:'Money to $0'};
   const togLbl=()=>Object.entries(TOG).forEach(([k,n])=>{const on=k==='devZero'?typeof profile.devZeroSaved==='number':!!profile[k],b=$(k);
@@ -5166,6 +5187,19 @@ const Notice=(()=>{const ID='mango_accounts/-notice-',LIFE=15*60*1000,TXT='The g
   async function send(){const db=await Auth.getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');const t=Date.now();
     await db.doc(ID).set({hash:'notice',salt:'notice',money:0,notice:true,msg:TXT,t});mark(t)}
   return{send}})();
+// ---- admin 'Increase rig': shared settings record (mango_accounts/-rig-); every win goes through payout(), which asks Rig.keep() ----
+const Rig=(()=>{const ID='mango_accounts/-rig-';let cfg={on:false,def:null,players:{}};
+  const num=v=>{v=+v;return isFinite(v)&&v>=0?Math.min(v,1e6):null};
+  const pairOf=o=>{if(!o||typeof o!=='object')return null;const w=num(o.win),l=num(o.lose);return w===null||l===null||w+l<=0?null:{win:w,lose:l}};
+  function read(x){const pl={};if(x&&x.players&&typeof x.players==='object')Object.keys(x.players).slice(0,500).forEach(k=>{const q=pairOf(x.players[k]);if(q)pl[String(k).toLowerCase()]=q});
+    cfg={on:!!x&&x.on===true,def:pairOf(x&&x.def),players:pl}}
+  async function load(){const db=await Auth.getDB();if(!db)return false;try{const sn=await db.doc(ID).get();read(sn.exists?(sn.data()||{}):null);return true}catch(e){return false}}
+  async function save(){const db=await Auth.getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');
+    await db.doc(ID).set({hash:'rig',salt:'rig',money:0,rig:true,on:cfg.on,def:cfg.def||null,players:cfg.players,t:Date.now()})}
+  // chance (0–1) that a win is paid out for the player on this device
+  function keep(){if(!cfg.on)return 1;const u=Auth.user,q=(u&&cfg.players[String(u).toLowerCase()])||cfg.def;if(!q)return 1;return q.win/(q.win+q.lose)}
+  setTimeout(load,2500);setInterval(()=>{if(document.visibilityState!=='hidden'&&!dbLimited())load()},60000);
+  return{load,save,keep,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},setPair(user,w,l){const q={win:w,lose:l};if(user)cfg.players[user]=q;else cfg.def=q},clear(user){if(user)delete cfg.players[user];else cfg.def=null}}})();
 // ================= RAIN: a shared money pot everyone can join; after 8 minutes it's split between the players in it =================
 // It lives in one shared record (mango_accounts/-rain-) so it works with the same online setup as accounts and chat.
 // Automatic rains: 2–3 a day at times picked from the date (same for everyone). The admin can start, stop, top up and set the start value.
