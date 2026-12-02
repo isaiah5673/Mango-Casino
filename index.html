@@ -4032,9 +4032,9 @@ const Dice=(()=>{
 const Darts=(()=>{
   const cv=$('dCv'),g=cv.getContext('2d'),W=640,CX=320,CY=320,R=230,K=R/170;
   const NUMS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
-  const PAY=[[40,1.25],[60,2.5],[80,5],[100,10],[140,30],[180,180]];
+  const PAY=[[50,1.1],[70,1.25],[90,1.5],[110,1.75],[150,2]];   // max payout is 2×
   const mtxt=m=>String(m).replace('.',',')+'×';
-  $('dPay').innerHTML=PAY.map(([s,m],i)=>`<span data-p="${i}">${s===180?'180':s+'+'} → ${mtxt(m)}</span>`).join('')+'<span>Under 40 → lose</span>';
+  $('dPay').innerHTML=PAY.map(([s,m],i)=>`<span data-p="${i}">${s}+ → ${mtxt(m)}</span>`).join('')+'<span>Under 50 → lose</span>';
   let state='idle',stake=0,darts=[],t0=0,ph=[0,0],spd=1,flash=null,fly=null,raf=0,aim={x:0,y:0};
   // score a point given in board units (1 = outer edge of the double ring)
   function hit(x,y){const r=Math.hypot(x,y)*170;if(r<=6.35)return{v:50,lbl:'BULL',ring:'ib'};if(r<=15.9)return{v:25,lbl:'25',ring:'ob'};if(r>170)return{v:0,lbl:'MISS',ring:'miss'};
@@ -4065,7 +4065,7 @@ const Darts=(()=>{
     g.fillStyle='#2a2a2a';g.fillRect(-1.2,31,2.4,14);
     g.fillStyle=col;g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;g.beginPath();g.moveTo(0,40);g.lineTo(-11,58);g.lineTo(0,53);g.lineTo(11,58);g.closePath();g.fill();g.stroke();g.restore()}
   const COLS=['#ffd54a','#e05252','#4aa8ff'];
-  function aimPos(now){const t=(now-t0)/1000,A=.62;return{x:A*Math.sin(2.3*spd*t+ph[0]),y:A*Math.sin(3.1*spd*t+ph[1])}}
+  function aimPos(now){const t=(now-t0)/1000,A=.78;return{x:A*Math.sin(3.1*spd*t+ph[0]),y:A*Math.sin(4.2*spd*t+ph[1])}}
   function frame(now){raf=0;board();
     darts.forEach((d,i)=>dart(CX+d.x*R,CY+d.y*R,1.3,COLS[i]));
     if(fly){const p=Math.min(1,(now-fly.t)/260),e=1-Math.pow(1-p,3),sx=CX+fly.x*R,sy=CY+fly.y*R;dart(sx+(1-e)*120,sy+(1-e)*260,1.3+(1-e)*2.2,COLS[darts.length]);
@@ -4084,13 +4084,13 @@ const Darts=(()=>{
   function start(){if(state==='aim'||fly)return;if(!take(bets.darts)){say('dMsgD','Not enough money for that bet','lose');return}
     stake=bets.darts;darts=[];flash=null;state='aim';spd=1;ph=[rand()*6.28,rand()*6.28];t0=performance.now();Sound.cash();say('dMsgD','Throw when the aim is on a good spot!');paint();loop()}
   function throwDart(){if(state!=='aim'||fly)return;const p=aimPos(performance.now()),gs=()=>{let u=0,v=0;while(!u)u=rand();while(!v)v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
-    fly={x:p.x+gs()*.045,y:p.y+gs()*.045,t:performance.now()};Sound.click();paint();loop()}
+    fly={x:p.x+gs()*.09,y:p.y+gs()*.09,t:performance.now()};Sound.click();paint();loop()}
   function land(f){const h=hit(f.x,f.y);darts.push({x:f.x,y:f.y,h});flash={h,x:f.x,y:f.y,until:performance.now()+1100};
     h.v>=50?Sound.big():h.v>0?Sound.tick():Sound.lose();
-    if(darts.length<3){spd=1+darts.length*.12;ph=[rand()*6.28,rand()*6.28];t0=performance.now();say('dMsgD',h.v?`${h.lbl}! ${h.v} points. ${3-darts.length} to go`:`Missed the board! ${3-darts.length} to go`)}
+    if(darts.length<3){spd=1+darts.length*.25;ph=[rand()*6.28,rand()*6.28];t0=performance.now();say('dMsgD',h.v?`${h.lbl}! ${h.v} points. ${3-darts.length} to go`:`Missed the board! ${3-darts.length} to go`)}
     else{state='done';const tot=total();let m=0;PAY.forEach(([s,x])=>{if(tot>=s)m=x});
-      if(m){const w=stake*m;payout(w,stake);say('dMsgD',`${tot} points! ${mtxt(m)} → +${fmt(w-stake)}`,'win');tot>=140?Sound.big():Sound.win()}
-      else{say('dMsgD',`${tot} points. You need 40 to win. −${fmt(stake)}`,'lose');Sound.lose()}}
+      if(m){const w=stake*m;payout(w,stake);say('dMsgD',`${tot} points! ${mtxt(m)} → +${fmt(w-stake)}`,'win');tot>=100?Sound.big():Sound.win()}
+      else{say('dMsgD',`${tot} points. You need 50 to win. −${fmt(stake)}`,'lose');Sound.lose()}}
     paint();loop()}
   $('dGo').addEventListener('click',()=>state==='aim'?throwDart():start());
   cv.addEventListener('pointerdown',e=>{if(state==='aim'){e.preventDefault();throwDart()}});
