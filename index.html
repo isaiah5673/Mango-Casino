@@ -3381,7 +3381,7 @@ const Net=(()=>{
     $(o.cancel).addEventListener('click',()=>{if(q)q.cancel();q=null;show(false);Sound.click();idle()});
     return{go,busy:()=>!!q}}
   let aoYes=null,aoNo=null;
-  function ask(title,text,yes,no){$('aoTitle').textContent=title;$('aoTxt').textContent=text;aoYes=yes;aoNo=no||null;$('aiOffer').hidden=false;Sound.lose()}
+  function ask(title,text,yes,no){const pass=/Mango Pass/i.test(title);$('aoTitle').textContent=title;$('aoTxt').textContent=text;$('aoYes').textContent=pass?'Yes':'Yes, play AI';$('aoNo').textContent='No';aoYes=yes;aoNo=no||null;$('aiOffer').hidden=false;pass?Sound.click():Sound.lose()}
   $('aoYes').addEventListener('click',()=>{$('aiOffer').hidden=true;const f=aoYes;aoYes=aoNo=null;if(f)f()});
   $('aoNo').addEventListener('click',()=>{$('aiOffer').hidden=true;const f=aoNo;aoYes=aoNo=null;Sound.click();if(f)f()});
   // a TABLE game (blackjack, poker): the first player becomes the host of a table, anyone who queues later joins that table
