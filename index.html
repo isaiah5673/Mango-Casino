@@ -3323,7 +3323,7 @@ const Net=(()=>{
   // queue for a game. cb.status(secondsLeft | 'connect'), cb.match(conn), cb.timeout(), cb.fail(text)
   function queue(game,bet,cb,waitMs=15000){
     if(!ok()){setTimeout(()=>cb.fail&&cb.fail('This browser can\'t play online'),0);return{cancel(){}}}
-    let stop=false,pc=null;const me=Auth.user,t0=Date.now();
+    let stop=false,pc=null;const me=Auth.user,t0=Date.now();let dl=t0+waitMs;
     let doc={hash:'q',salt:'q',money:0,q:game,user:me,name:Auth.myName(),bet,t:t0,hb:t0,st:'wait',with:'',offer:'',answer:''};
     const put=async o=>{doc={...doc,...o,hb:Date.now()};await (await getdb()).doc(qid(game,me)).set(doc)};
     const leave=async()=>{try{await put({q:'',st:'gone'})}catch(e){}};
@@ -3350,9 +3350,9 @@ const Net=(()=>{
         if(off){tried=true;if(await answerTo(off))return}
         else{const w=all.filter(x=>x.st==='wait').sort((a,b)=>(a.t-b.t)||(a.user<b.user?-1:1)),i=w.findIndex(x=>x.user===me);
           if(i>=0&&i%2===0&&w[i+1]){tried=true;if(await offerTo(w[i+1]))return}}
-        if(stop)return;if(tried){fails++;await put({st:'wait',with:'',offer:'',answer:''});if(fails>=2){stop=true;leave();cb.fail&&cb.fail('A player was found, but your devices couldn\'t connect (some school or work Wi-Fi blocks this).');return}}
-        const left=waitMs-(Date.now()-t0);
-        if(left<=0){stop=true;leave();cb.timeout&&cb.timeout();return}await sleep(Math.min(1500,Math.max(200,left)))}}
+        if(stop)return;if(tried){fails++;dl=Math.max(dl,Date.now()+6000);await put({st:'wait',with:'',offer:'',answer:''});if(fails>=2){stop=true;leave();cb.fail&&cb.fail('A player was found, but your devices couldn\'t connect (some school or work Wi-Fi blocks this).');return}}
+        const left=dl-Date.now();
+        if(left<=0){stop=true;leave();if(fails>0){cb.fail&&cb.fail('A player was found, but your devices couldn\'t connect (some school or work Wi-Fi blocks this).')}else{cb.timeout&&cb.timeout()}return}await sleep(Math.min(1500,Math.max(200,left)))}}
       catch(e){if(!stop){stop=true;drop();leave();cb.fail&&cb.fail(e&&e.message?e.message:'Couldn\'t reach online play')}}})();
     return{cancel(){if(stop)return;stop=true;drop();leave()}}}
   // the "Looking for players..." box + the "play with AI instead?" question, shared by the online games
