@@ -2034,7 +2034,7 @@ const gradHTML=(id,txt)=>`<span class="gtx ${id}">${txt}</span>`;
 FRAMES.forEach(f=>f.kind='frame');
 const ALLITEMS=[...FRAMES,...TITLES,...BACKS,...GRADS],itemById=id=>ALLITEMS.find(x=>x.id===id);
 const MISC=()=>[...FRAMES,...TITLES,...BACKS],XMAS=ALLITEMS.filter(x=>x.xm);
-const BOOSTS=[{id:'dbl',name:'Money Doubler',mins:10,price:15000000,desc:'Every win pays double the money for 10 minutes. Buying more adds time.'},
+const BOOSTS=[{id:'dbl',name:'Money Doubler',mins:10,price:15000000,desc:'Wins pay double for 10 minutes (up to $75M of profit per win gets doubled). Buying more adds time.'},
   {id:'gift',name:'Gift Refresh',mins:0,price:500000,desc:'Can\'t wait? Open another daily gift right now.'}];
 let shopData={owned:[],eq:null,eqTitle:null,eqBack:null,eqGrad:null};
 try{const d=JSON.parse(Store.getItem('casino-shop')||'null');if(d&&Array.isArray(d.owned)){const own=d.owned.filter(x=>itemById(x));
@@ -2051,7 +2051,8 @@ const GIFT_MS=24*3600*1000;
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 
 // every win goes through here so the Money Doubler can double the profit
-function payout(back,staked){let extra=0;const m=boostMult();if(m>1&&back>staked+1e-9)extra=(back-staked)*(m-1);setMoney(money+back+extra);
+const BOOST_CAP=75000000;   // the Money Doubler only boosts up to $75M of profit per win
+function payout(back,staked){let extra=0;const m=boostMult();if(m>1&&back>staked+1e-9)extra=Math.min(back-staked,BOOST_CAP)*(m-1);setMoney(money+back+extra);
   try{if(back>staked+1e-9&&staked>=100)MPass.win(curView,back/staked)}catch(e){}
   if(extra>0){toast(`${m===3?'MEGA TRIPLER':'Money Doubler'}! +${fmt(extra)} extra`);flashBoost()}return extra}
 function flashBoost(){const p=$('boostPill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
