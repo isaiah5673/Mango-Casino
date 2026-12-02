@@ -737,8 +737,10 @@ body.calm .fx-spin,body.calm .fx-rspin,body.calm .fx-pulse,body.calm .fx-zap,bod
 @keyframes ultragalaxy{0%{background-position:0% 50%;filter:hue-rotate(0deg)}50%{background-position:100% 50%;filter:hue-rotate(35deg)}100%{background-position:200% 50%;filter:hue-rotate(0deg)}}
 .av>svg.avt{z-index:5}
 .av.ultra-frame{isolation:isolate}
-.av.ultra-frame:before{content:"";position:absolute;z-index:3;inset:0;border-radius:50%;padding:clamp(1.5px,1.35%,4px);background:linear-gradient(115deg,#ff3df5,#654bff,#22d3ee,#8b5cf6,#ff3df5,#1d4ed8,#ff3df5);background-size:300% 300%;animation:ultragalaxy 4s linear infinite;pointer-events:none; -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;box-shadow:0 0 clamp(4px,4%,14px) rgba(147,51,234,.7)}
-.av.ultra-frame:after{content:"";position:absolute;z-index:2;inset:1px;border-radius:50%;box-shadow:0 0 clamp(4px,3.8%,13px) rgba(34,211,238,.32),inset 0 0 clamp(3px,2.6%,9px) rgba(168,85,247,.22);pointer-events:none}
+.av.ultra-frame:before{content:"";position:absolute;z-index:3;inset:0;border-radius:50%;padding:4px;background:linear-gradient(115deg,#ff3df5,#654bff,#22d3ee,#8b5cf6,#ff3df5,#1d4ed8,#ff3df5);background-size:300% 300%;animation:ultragalaxy 4s linear infinite;pointer-events:none; -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;box-shadow:0 0 14px rgba(147,51,234,.7)}
+.av.ultra-frame:after{content:"";position:absolute;z-index:2;inset:1px;border-radius:50%;box-shadow:0 0 13px rgba(34,211,238,.32),inset 0 0 9px rgba(168,85,247,.22);pointer-events:none}
+.av.ultra-frame.uf-new:before{padding:clamp(1.5px,1.35%,4px);box-shadow:0 0 clamp(4px,4%,14px) rgba(147,51,234,.7)}
+.av.ultra-frame.uf-new:after{box-shadow:0 0 clamp(4px,3.8%,13px) rgba(34,211,238,.32),inset 0 0 clamp(3px,2.6%,9px) rgba(168,85,247,.22)}
 body.calm .av.ultra-frame:before{animation:none}
 /* ===== Ultra rarity + Season 1 ===== */
 @keyframes ultrash{0%{background-position:0 50%}100%{background-position:300% 50%}}
@@ -2260,7 +2262,7 @@ function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#$
   }return null}
 function avatar(t,f){const F=frameSVG(f);
   const ultra=!!(f&&FRAMES.some(x=>x.id===f&&x.rar===6));
-  return `<span class="av${F?'':' nof'}${ultra?' ultra-frame':''}">${F&&F.back?`<svg class="avb" viewBox="0 0 100 100" aria-hidden="true">${F.back}</svg>`:''}<span class="avi">${tierIcon(t)}</span>${F&&F.front?`<svg class="avf" viewBox="0 0 100 100" aria-hidden="true">${F.front}</svg>`:''}${F&&F.top?`<svg class="avt" viewBox="0 0 100 100" aria-hidden="true">${F.top}</svg>`:''}</span>`}
+  return `<span class="av${F?'':' nof'}${ultra?' ultra-frame':''}${/^s1f_(royal|jackpot|dice|roulette)$/.test(f||'')?' uf-new':''}">${F&&F.back?`<svg class="avb" viewBox="0 0 100 100" aria-hidden="true">${F.back}</svg>`:''}<span class="avi">${tierIcon(t)}</span>${F&&F.front?`<svg class="avf" viewBox="0 0 100 100" aria-hidden="true">${F.front}</svg>`:''}${F&&F.top?`<svg class="avt" viewBox="0 0 100 100" aria-hidden="true">${F.top}</svg>`:''}</span>`}
 
 // ---- today's stock: picked from the date, so it changes at midnight ----
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
