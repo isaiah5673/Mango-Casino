@@ -200,7 +200,7 @@ h2{font:900 clamp(28px,4.5vw,40px)/1.1 "Playfair Display",serif;margin:4px 0 12p
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:18px}
 .tierbox{background:rgba(0,0,0,.28);border-radius:14px;padding:10px;text-align:center;font-size:13px;border:2px solid transparent}
-.tierbox svg{width:64px;height:64px}.tierbox b{display:block;font-size:15px}
+.tmin{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tierbox svg{width:64px;height:64px}.tierbox b{display:block;font-size:15px}
 .tierbox.now{border-color:var(--gold);box-shadow:0 0 16px rgba(243,207,107,.4)}
 .tierbox.locked svg{filter:grayscale(1) brightness(.6)}
 .dialog{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:20px}
@@ -1827,7 +1827,12 @@ const TIERS=[
   {name:'Aquamarine',min:40000000,c:['#a4fff4','#178f9e']},{name:'Celestite',min:75500000,c:['#cfe2ff','#5577cc']},{name:'Moonstone',min:140000000,c:['#ffffff','#93a6d6']},
   {name:'Ametrine',min:500500000,c:['#b56bff','#ffc23d']},{name:'Garnet',min:1200000000,c:['#ff5a72','#5c0717']},
   {name:'Arctite',min:12200000000,c:['#dff8ff','#3a8fd0']},
-  {name:'Mango Legend',min:20000000000,c:['#ffc24a','#e8721c']}];
+  {name:'Tanzanite',min:850000000000,c:['#9fb4ff','#3a1fa8']},
+  {name:'Alexandrite',min:1750000000000,c:['#5cf2b0','#d0123c']},
+  {name:'Painite',min:15000000000000,c:['#ff8a5c','#6b0f1a']},
+  {name:'Mango Legend',min:50000000000000,c:['#ffc24a','#e8721c']}];
+// compact amounts so even $15T fits in a tier box
+const tierMin=v=>{const f=(n,d)=>(+(n).toFixed(2)).toString()+d;return v>=1e12?'$'+f(v/1e12,'T'):v>=1e9?'$'+f(v/1e9,'B'):fmt(v)};
 const tierOf=v=>{let t=0;TIERS.forEach((x,i)=>{if(v>=x.min)t=i});return t};
 let tierUid=0;
 // each tier gets its own badge: a dark coin with a rim in the tier's colours and the material drawn in the middle
@@ -1910,6 +1915,14 @@ function tierIcon(i){const T=TIERS[i],[a,b]=T.c,n=T.name,u='ti'+(++tierUid)+'_';
         <path d="M32 6l2 14-2 30" stroke="#fff" stroke-width="1.2" fill="none" opacity=".8"/><path d="M32 6l9 14-7 1z" fill="#fff" opacity=".55"/>
         <path d="M24 30l3 2M40 30l-3 2M30 40l2 1" stroke="#fff" stroke-width="1" opacity=".7"/>`+
         `<g fill="#fff">${[[10,12],[54,14],[8,44],[56,46]].map(([x,y],i)=>`<path transform="translate(${x} ${y}) scale(${i%2?.7:.9})" d="M0-4V4M-4 0H4M-2.8-2.8L2.8 2.8M-2.8 2.8L2.8-2.8" stroke="#fff" stroke-width="1.1"/>`).join('')}</g>`+star(50,30,2.6,.9);break;
+    case'Tanzanite':defs+=lg('tz',['#e6ecff',a,'#6a4cff',b],1,1);
+      art=`<path d="M32 9l16 11 6 16-12 17H22L10 36l6-16z" fill="${F('tz')}" stroke="#1a0b6b" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M32 9l-6 14 6 30 6-30zM16 20l10 3M48 20l-10 3M10 36l16-13M54 36L38 23M22 53l10-23 10 23" fill="none" stroke="#1a0b6b" stroke-width="1" opacity=".6"/>
+        <path d="M32 9l-6 14-10-3z" fill="#fff" opacity=".5"/><path d="M32 9l6 14 10-3z" fill="#c9a8ff" opacity=".45"/>`+star(50,14,4.2)+star(13,48,2.6,.8);break;
+    case'Alexandrite':defs+=lg('at',['#7cc23a','#3f7d1c','#2a5a14'],1,1);
+      art=`<polygon points="53.25,40.8 40.8,53.25 23.2,53.25 10.75,40.8 10.75,23.2 23.2,10.75 40.8,10.75 53.25,23.2" fill="#2f6a18" stroke="#143a0e" stroke-width="2.6" stroke-linejoin="round"/><polygon points="53.25,40.8 40.8,53.25 36.78,43.55 43.55,36.78" fill="#3f7d1c" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="40.8,53.25 23.2,53.25 27.22,43.55 36.78,43.55" fill="#2f5c9e" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="23.2,53.25 10.75,40.8 20.45,36.78 27.22,43.55" fill="#3b8a55" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="10.75,40.8 10.75,23.2 20.45,27.22 20.45,36.78" fill="#78bd30" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="10.75,23.2 23.2,10.75 27.22,20.45 20.45,27.22" fill="#c6ec62" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="23.2,10.75 40.8,10.75 36.78,20.45 27.22,20.45" fill="#a9de45" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="40.8,10.75 53.25,23.2 43.55,27.22 36.78,20.45" fill="#8ccb33" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="53.25,23.2 53.25,40.8 43.55,36.78 43.55,27.22" fill="#6fb52a" stroke="#1b4513" stroke-width="1" stroke-linejoin="round"/><polygon points="43.55,36.78 36.78,43.55 27.22,43.55 20.45,36.78 20.45,27.22 27.22,20.45 36.78,20.45 43.55,27.22" fill="${F('at')}" stroke="#1b4513" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 40L41 24M27 43L44 27" stroke="#a6e060" stroke-width="2" opacity=".4" stroke-linecap="round"/><path d="M17 23L28 15" stroke="#fff" stroke-width="2" opacity=".45" stroke-linecap="round"/>`+star(47,22,5)+star(20,43,3.6);break;
+    case'Painite':defs+=lg('pw',['#fff4ec','#ffc9a8','#ff8a5c'],1,1)+lg('pm',['#ffa070','#e8472a','#b8221a'],0,1)+lg('pi',['#e8472a','#a3161a','#7a0f16'],0,1)+lg('ps',['#ffd0b8','#e87a62','#c4506a'],1,0);
+      art=`<path d="M32 9L55 51H9z" fill="${F('pw')}" stroke="#8e1418" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 9L55 51H44L32 28z" fill="${F('pm')}" opacity=".85"/><path d="M32 21L47 46H27z" fill="${F('pi')}" stroke="#6b0d12" stroke-width="1.1" stroke-linejoin="round"/><path d="M34 30L44 45H31z" fill="#fff" opacity=".12"/><path d="M9 51H55L48 45H16z" fill="${F('ps')}"/><path d="M32 9L9 51" stroke="#fff" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>`+star(26,34,4.6)+star(51,20,2.6,.8);break;
     case'Mango Legend':defs+=rg('mg',['#ffe08a',a,b],.35,.35)+lg('cr',['#fff6b0','#f3c400','#b07800']);
       art=`<path d="M33 25c13 1 20 13 17 25-3 9-12 12-20 10-10-3-14-11-12-19 2-10 8-16 15-16z" fill="${F('mg')}" stroke="#a2470c" stroke-width="1.3"/>
         <path d="M24 35c2-4 5-6 9-6" stroke="#fff3c4" stroke-width="2.5" stroke-linecap="round" fill="none"/>
@@ -1938,7 +1951,7 @@ function renderProfile(){
   $('pBar').style.width=pct+'%';$('pBarWrap').setAttribute('aria-valuenow',Math.round(pct));
   $('pNext').textContent=N?`${fmt(N.min-money)} more to reach ${N.name} (${fmt(N.min)})`:'Top tier reached!';
   $('pStats').innerHTML=`<span class="pill">Money <b>${fmt(money)}</b></span><span class="pill">Most ever <b>${fmt(profile.highest)}</b></span><span class="pill">Bets placed <b>${profile.bets.toLocaleString('de-DE')}</b></span>`;
-  $('pTiers').innerHTML=TIERS.map((x,i)=>`<div class="tierbox${i===t?' now':''}${i>t?' locked':''}">${tierIcon(i)}<b>${x.name}</b>${fmt(x.min)}</div>`).join('')}
+  $('pTiers').innerHTML=TIERS.map((x,i)=>`<div class="tierbox${i===t?' now':''}${i>t?' locked':''}">${tierIcon(i)}<b>${x.name}</b><span class="tmin">${tierMin(x.min)}</span></div>`).join('')}
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
 function take(v){
   if(money<1){setMoney(1000);toast('Out of money? The house gives you $1.000 to keep playing!');Sound.cash()}
