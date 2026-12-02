@@ -1630,13 +1630,14 @@ function fireDB(){if(!FIRE.projectId||!FIRE.apiKey||typeof fetch!=='function')re
     if(r.status===429||st==='RESOURCE_EXHAUSTED'||/quota/i.test(m)){window.DB_LIMIT=Date.now();const e=new Error(DB_LIMIT_MSG);e.code='quota';throw e}
     const e=new Error(m||('HTTP '+r.status));e.code=r.status===403||r.status===400?'invalid_argument':'unavailable';throw e};
   const snap=(id,fields)=>({id,exists:!!fields,data:()=>fields?decF(fields):undefined});
+  const rf=async(u,o)=>{let last;for(let i=0;i<3;i++){try{const r=await fetch(u,o);if(r.status>=500&&i<2){await new Promise(z=>setTimeout(z,400*(i+1)));continue}return r}catch(e){last=e;await new Promise(z=>setTimeout(z,400*(i+1)))}}throw last||new Error('Network error')};
   return{
     doc(path){const id=path.split('/').pop();return{id,path,
-      async get(){const r=await fetch(`${base}/${path}?${key}`);if(r.status===404)return snap(id,null);if(!r.ok)await fail(r);const j=await r.json();return snap(id,j.fields||{})},
-      async set(obj){const r=await fetch(`${base}/${path}?${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:encF(obj)})});if(!r.ok)await fail(r)}}},
+      async get(){const r=await rf(`${base}/${path}?${key}`);if(r.status===404)return snap(id,null);if(!r.ok)await fail(r);const j=await r.json();return snap(id,j.fields||{})},
+      async set(obj){const r=await rf(`${base}/${path}?${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:encF(obj)})});if(!r.ok)await fail(r)}}},
     collection(c){let ob=null,lim=50,wh=null;const OPS={'>':'GREATER_THAN','>=':'GREATER_THAN_OR_EQUAL','<':'LESS_THAN','<=':'LESS_THAN_OR_EQUAL','==':'EQUAL'};const q={orderBy(f,d){ob=[f,d];return q},limit(n){lim=n;return q},where(f,op,v){wh={fieldFilter:{field:{fieldPath:f},op:OPS[op]||'EQUAL',value:enc(v)}};return q},
       async get(){const sq={from:[{collectionId:c}],limit:lim};if(ob)sq.orderBy=[{field:{fieldPath:ob[0]},direction:ob[1]==='desc'?'DESCENDING':'ASCENDING'}];if(wh)sq.where=wh;
-        const r=await fetch(`${base}:runQuery?${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:sq})});if(!r.ok)await fail(r);
+        const r=await rf(`${base}:runQuery?${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:sq})});if(!r.ok)await fail(r);
         const docs=(await r.json()).filter(x=>x.document).map(x=>snap(x.document.name.split('/').pop(),x.document.fields||{}));return{docs,size:docs.length,empty:!docs.length}}};return q}}}
 const IN_CLAUDE=()=>{try{return !!(window.claude&&typeof window.claude.use==='function')}catch(e){return false}};
 const ACC_KEY='mc-accounts',SES_KEY='mc-session',LEGACY=['casino-money','casino-profile','casino-crash','casino-shop','casino-boost','casino-gift'];
@@ -3304,11 +3305,21 @@ const Roulette=(()=>{
 // Firebase is only used to find a match (a small "I'm queueing" record per player) and to swap the connection details.
 // After that the two players talk directly (WebRTC), so moves are instant and don't use up the free Firebase quota.
 const Net=(()=>{
-  const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+  // ---- TURN relay (needed when two players are on different networks / strict Wi-Fi / mobile data) ----
+  // Free options: (a) ExpressTURN or any TURN host: fill TURN_STATIC. (b) Metered "Open Relay": make a free account, fill METERED_APP + METERED_KEY.
+  // Leave both blank to use STUN only (works on many home networks but fails on school/work/mobile ones).
+  const TURN_STATIC={urls:[],username:'',credential:''};   // e.g. {urls:['turn:relay1.expressturn.com:3478'],username:'...',credential:'...'}
+  const METERED_APP='',METERED_KEY='';                     // e.g. METERED_APP='myapp' (from myapp.metered.live), METERED_KEY='...'
+  const BASE_ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+  let iceP=null;
+  function iceCfg(){if(!iceP)iceP=(async()=>{let servers=BASE_ICE.slice();
+      try{if(TURN_STATIC.urls.length&&TURN_STATIC.username)servers.push(TURN_STATIC);
+        else if(METERED_APP&&METERED_KEY){const r=await fetch(`https://${METERED_APP}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(METERED_KEY)}`);if(r.ok){const j=await r.json();if(Array.isArray(j))servers=servers.concat(j)}}}catch(e){console.warn('TURN setup failed',e)}
+      return{iceServers:servers,iceCandidatePoolSize:2}})();return iceP}
   const qid=(g,u)=>`mango_accounts/-q-${g}-${u}`,sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const ok=()=>typeof RTCPeerConnection==='function';
   async function getdb(){const d=await Auth.getDB();if(!d)throw new Error('Online play isn\'t available here');return d}
-  function gather(pc,ms=4000){return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,ms);
+  function gather(pc,ms=5000){try{pc.addEventListener('iceconnectionstatechange',()=>console.log('[mango net] ice:',pc.iceConnectionState))}catch(e){}return new Promise(res=>{if(pc.iceGatheringState==='complete')return res();const t=setTimeout(res,ms);
     pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);res()}})})}
   function opened(dc,ms){return new Promise(res=>{if(dc.readyState==='open')return res(true);const t=setTimeout(()=>res(false),ms);dc.addEventListener('open',()=>{clearTimeout(t);res(true)})})}
   function wrap(pc,dc,role,opp){let last=Date.now();
@@ -3330,20 +3341,20 @@ const Net=(()=>{
     const drop=()=>{try{pc&&pc.close()}catch(e){}pc=null};
     async function done(dc,role,o){if(!(await opened(dc,12000))){drop();return false}
       stop=true;leave();cb.match&&cb.match(wrap(pc,dc,role,{user:o.user,name:String(o.name||o.user).slice(0,24),bet:+o.bet||0}));return true}
-    async function offerTo(p){cb.status&&cb.status('connect');pc=new RTCPeerConnection(ICE);const dc=pc.createDataChannel('g',{ordered:true});
+    async function offerTo(p){cb.status&&cb.status('connect');pc=new RTCPeerConnection(await iceCfg());const dc=pc.createDataChannel('g',{ordered:true});
       await pc.setLocalDescription(await pc.createOffer());await gather(pc);if(stop)return false;
       await put({st:'offer',with:p.user,offer:JSON.stringify(pc.localDescription)});const db=await getdb(),until=Date.now()+15000;
       while(!stop&&Date.now()<until){const s=await db.doc(qid(game,p.user)).get();const x=s.exists?(s.data()||{}):{};
         if(x.st==='answer'&&x.with===me&&x.answer){await pc.setRemoteDescription(JSON.parse(x.answer));return done(dc,'host',p)}
         if(x.q!==game||(x.with&&x.with!==me&&x.st!=='wait'))break;await sleep(1000)}
       drop();return false}
-    async function answerTo(o){cb.status&&cb.status('connect');pc=new RTCPeerConnection(ICE);const dcP=new Promise(r=>{pc.ondatachannel=e=>r(e.channel)});
+    async function answerTo(o){cb.status&&cb.status('connect');pc=new RTCPeerConnection(await iceCfg());const dcP=new Promise(r=>{pc.ondatachannel=e=>r(e.channel)});
       await pc.setRemoteDescription(JSON.parse(o.offer));await pc.setLocalDescription(await pc.createAnswer());await gather(pc);if(stop)return false;
       await put({st:'answer',with:o.user,answer:JSON.stringify(pc.localDescription)});
       const dc=await Promise.race([dcP,sleep(14000).then(()=>null)]);if(!dc){drop();return false}return done(dc,'guest',o)}
-    (async()=>{let fails=0;try{await put({});let hb=Date.now();
-      while(!stop){const now=Date.now();if(now-hb>4000){hb=now;await put({})}
-        const r=await (await getdb()).collection('mango_accounts').where('q','==',game).limit(40).get();
+    (async()=>{let fails=0,errs=0;try{await put({});let hb=Date.now();
+      while(!stop){const now=Date.now();let r;try{if(now-hb>4000){hb=now;await put({})}
+        r=await (await getdb()).collection('mango_accounts').where('q','==',game).limit(40).get();errs=0}catch(e){if(e&&e.code==='quota')throw e;if(++errs>=4)throw e;await sleep(1500);continue}
         const all=r.docs.map(x=>x.data()||{}).filter(x=>x.user&&Date.now()-(+x.hb||0)<12000);
         const off=all.find(x=>x.st==='offer'&&x.with===me&&x.offer&&x.user!==me);
         let tried=false;
@@ -3383,7 +3394,7 @@ const Net=(()=>{
     const leave=async()=>{try{await put({q:'',st:'gone',offers:{}})}catch(e){}};
     const ctl={get guests(){return guests.size},pending:()=>Object.keys(pcs).length>0,seats(n){put({seats:n}).catch(()=>{})},
       close(){if(stop)return;stop=true;Object.values(pcs).forEach(pc=>{try{pc&&pc.close&&pc.close()}catch(e){}});leave()},cancel(){ctl.close()}};
-    async function connectGuest(w){pcs[w.user]=1;try{const pc=new RTCPeerConnection(ICE);pcs[w.user]=pc;const dc=pc.createDataChannel('g',{ordered:true});
+    async function connectGuest(w){pcs[w.user]=1;try{const pc=new RTCPeerConnection(await iceCfg());pcs[w.user]=pc;const dc=pc.createDataChannel('g',{ordered:true});
         await pc.setLocalDescription(await pc.createOffer());await gather(pc);if(stop)return;
         await put({offers:{...doc.offers,[w.user]:JSON.stringify(pc.localDescription)}});const db=await getdb(),until=Date.now()+14000;let okA=false;
         while(!stop&&Date.now()<until){const s=await db.doc(qid(game,w.user)).get();const x=s.exists?(s.data()||{}):{};
@@ -3392,14 +3403,14 @@ const Net=(()=>{
         if(okA&&await opened(dc,12000)&&!stop){guests.add(w.user);const c=wrap(pc,dc,'host',{user:w.user,name:String(w.name||w.user).slice(0,24)});
           const oc=c;const prev=()=>{};c.onclose=prev;setTimeout(()=>{if(cb.guest)cb.guest(oc,()=>guests.delete(w.user))},0);return}
         try{pc.close()}catch(e){}}catch(e){}setTimeout(()=>{delete pcs[w.user]},4000)}
-    async function answerHost(h){busyJoin=true;try{const pc=new RTCPeerConnection(ICE);const dcP=new Promise(r=>{pc.ondatachannel=e=>r(e.channel)});
+    async function answerHost(h){busyJoin=true;try{const pc=new RTCPeerConnection(await iceCfg());const dcP=new Promise(r=>{pc.ondatachannel=e=>r(e.channel)});
         await pc.setRemoteDescription(JSON.parse(h.offers[me]));await pc.setLocalDescription(await pc.createAnswer());await gather(pc);if(stop)return false;
         await put({st:'answer',with:h.user,answer:JSON.stringify(pc.localDescription)});const dc=await Promise.race([dcP,sleep(14000).then(()=>null)]);
         if(dc&&await opened(dc,12000)&&!stop){stop=true;leave();cb.joined&&cb.joined(wrap(pc,dc,'guest',{user:h.user,name:String(h.name||h.user).slice(0,24)}));return true}
         try{pc.close()}catch(e){}return false}catch(e){return false}finally{busyJoin=false}}
-    (async()=>{let fails=0;try{await put({});let hb=Date.now();
-      while(!stop){const now=Date.now();if(now-hb>8000){hb=now;await put({})}
-        const r=await (await getdb()).collection('mango_accounts').where('q','==',game).limit(60).get();
+    (async()=>{let fails=0,errs=0;try{await put({});let hb=Date.now();
+      while(!stop){const now=Date.now();let r;try{if(now-hb>8000){hb=now;await put({})}
+        r=await (await getdb()).collection('mango_accounts').where('q','==',game).limit(60).get();errs=0}catch(e){if(e&&e.code==='quota')throw e;if(++errs>=4)throw e;await sleep(1500);continue}
         const all=r.docs.map(x=>x.data()||{}).filter(x=>x.user&&Date.now()-(+x.hb||0)<20000);
         // two players queued at the same moment can both start their own table: the newer, still empty one gives up and joins the older one
         if(role==='host'&&!guests.size&&!Object.keys(pcs).length){const older=all.filter(x=>x.st==='table'&&x.user!==me&&(+x.seats||1)<max&&(x.t<doc.t||(x.t===doc.t&&x.user<me))).sort((a,b)=>a.t-b.t)[0];
@@ -4130,7 +4141,7 @@ const Chess=(()=>{
   let anims=[];let S=initial(),mode='ai',my='w',playing=false,stake=0,sel=-1,last=null,conn=null,oppName='AI',moveT=0,capW=[],capB=[],thinking=false;
   const MOVE_MS=90000,finder=Net.finder({box:'cqQ',txt:'cqQTxt',sub:'cqQSub',cancel:'cqQCancel',onIdle:()=>{if(!playing){say('chMsg','Pick a bet and press Queue to find a player');paint()}}});
   // the bigger the bet, the stronger the AI
-  const LEVELS=[{min:0,name:'Hard',depth:3,noise:6,slip:0,cap:120000},{min:5e7,name:'Extreme',depth:4,noise:2,slip:0,cap:300000}];
+  const LEVELS=[{min:0,name:'Easy',depth:1,noise:140,slip:.3,cap:20000},{min:5e7,name:'Medium',depth:2,noise:50,slip:.12,cap:60000}];
   const level=()=>LEVELS.filter(l=>stake>=l.min).pop();
   function sqName(i){return 'abcdefgh'[i&7]+(8-(i>>3))}
   function paint(){const bd=$('chBoard'),flip=my==='b',ms=sel>=0&&playing&&S.turn===my?legal(S).filter(m=>m.f===sel):[],chk=playing||S.hist.length?(inCheck(S)?kingSq(S.b,S.turn):-1):-1;let h='';
@@ -4456,9 +4467,9 @@ const C4=(()=>{const R=6,C=7,TURN_MS=15000;let g=[],playing=false,stake=0,turn='
     const order=[3,2,4,1,5,0,6];if(max){let v=-Infinity;for(const c of order){const r=drop(b,c);if(r<0)continue;b[r][c]=2;v=Math.max(v,mm(b,depth-1,a,be,false));b[r][c]=0;a=Math.max(a,v);if(a>=be)break}return v}
     let v=Infinity;for(const c of order){const r=drop(b,c);if(r<0)continue;b[r][c]=1;v=Math.min(v,mm(b,depth-1,a,be,true));b[r][c]=0;be=Math.min(be,v);if(a>=be)break}return v}
   function aiMove(){const ok=[...Array(C).keys()].filter(c=>drop(g,c)>=0);
-    for(const p of [2,1])for(const c of ok){const r=drop(g,c);g[r][c]=p;const w=winner(g);g[r][c]=0;if(w&&(p===2||rand()<.85))return c}
-    if(rand()<.22)return ok[Math.floor(rand()*ok.length)];
-    let best=-Infinity,pick=ok[0];for(const c of ok){const r=drop(g,c);g[r][c]=2;const v=mm(g,3,-Infinity,Infinity,false)+rand()*3;g[r][c]=0;if(v>best){best=v;pick=c}}return pick}
+    for(const p of [2,1])for(const c of ok){const r=drop(g,c);g[r][c]=p;const w=winner(g);g[r][c]=0;if(w&&(p===2?rand()<.75:rand()<.45))return c}
+    if(rand()<.5)return ok[Math.floor(rand()*ok.length)];
+    let best=-Infinity,pick=ok[0];for(const c of ok){const r=drop(g,c);g[r][c]=2;const v=mm(g,1,-Infinity,Infinity,false)+rand()*12;g[r][c]=0;if(v>best){best=v;pick=c}}return pick}
   function render(){const wc=new Set(winCells.map(x=>x.join()));
     $('c4Grid').innerHTML=g.map((row,r)=>row.map((x,c)=>`<button class="c4c" data-c="${c}" aria-label="Column ${c+1}" ${!playing||turn!=='you'?'disabled':''}><i class="${x===1?'you':x===2?'ai':''}${last&&last[0]===r&&last[1]===c?' drop':''}${wc.has(r+','+c)?' won':''}"></i></button>`).join('')).join('');
     $('c4Start').hidden=playing;$('c4Quit').hidden=!playing;lockBet('#c4Bet',playing||finder.busy());$('c4Start').disabled=finder.busy();$('c4Start').textContent=mode==='net'?'🌐 Queue':'Bet & start';
