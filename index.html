@@ -929,6 +929,11 @@ body.calm .rw.ready{animation:none}
       <div class="devbtns"><button class="btn green" id="devGive">Send</button><button class="btn red" id="devTake">Take</button></div>
       <div class="small" id="devGiveMsg" aria-live="polite">Send adds money, Take removes it (never below $0). Everything else they have stays the same.</div>
     </div>
+    <div class="devgive"><b>Wipe player data</b>
+      <div class="devrow two" style="grid-template-columns:1fr"><input id="devWipeUser" class="devin" placeholder="Username to wipe" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-label="Username of the player to wipe"></div>
+      <div class="devbtns"><button class="btn red" id="devWipe">Wipe player data</button></div>
+      <div class="small" id="devWipeMsg" aria-live="polite">Resets their money to $1.000 (Wood tier) and removes their goodies, pass progress, boosts and stats. Their account and password stay. This can't be undone.</div>
+    </div>
     <div class="devgive"><b>Give or take Mango Pass XP</b>
       <div class="devrow two"><input id="devXpUser" class="devin" placeholder="Username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-label="Player username for XP">
         <input id="devXpAmt" class="devin" placeholder="XP (e.g. 500)" inputmode="numeric" autocomplete="off" aria-label="XP amount"></div>
@@ -1668,7 +1673,9 @@ function fireDB(){if(!FIRE.projectId||!FIRE.apiKey||typeof fetch!=='function')re
   return{
     doc(path){const id=path.split('/').pop();return{id,path,
       async get(){const r=await rf(`${base}/${path}?${key}`);if(r.status===404)return snap(id,null);if(!r.ok)await fail(r);const j=await r.json();return snap(id,j.fields||{})},
-      async set(obj){const r=await rf(`${base}/${path}?${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:encF(obj)})});if(!r.ok)await fail(r)}}},
+      async set(obj){const r=await rf(`${base}/${path}?${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:encF(obj)})});if(!r.ok)await fail(r)},
+      async update(obj){const ks=Object.keys(obj).filter(k=>obj[k]!==undefined);const mask=ks.map(k=>'updateMask.fieldPaths='+encodeURIComponent(k)).join('&');
+        const r=await rf(`${base}/${path}?${mask}&${key}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:encF(obj)})});if(!r.ok)await fail(r)}}},
     collection(c){let ob=null,lim=50,wh=null;const OPS={'>':'GREATER_THAN','>=':'GREATER_THAN_OR_EQUAL','<':'LESS_THAN','<=':'LESS_THAN_OR_EQUAL','==':'EQUAL'};const q={orderBy(f,d){ob=[f,d];return q},limit(n){lim=n;return q},where(f,op,v){wh={fieldFilter:{field:{fieldPath:f},op:OPS[op]||'EQUAL',value:enc(v)}};return q},
       async get(){const sq={from:[{collectionId:c}],limit:lim};if(ob)sq.orderBy=[{field:{fieldPath:ob[0]},direction:ob[1]==='desc'?'DESCENDING':'ASCENDING'}];if(wh)sq.where=wh;
         const r=await rf(`${base}:runQuery?${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:sq})});if(!r.ok)await fail(r);
@@ -1711,16 +1718,24 @@ const Auth=(()=>{
   const accDoc=(db,u)=>db.doc('mango_accounts/'+u);
   function localSave(u){const o={};SAVE_KEYS.forEach(k=>{const v=LS.getItem(nsKey(u,k));if(v!==null)o[k]=v});return o}
   function applySave(u,save){SAVE_KEYS.forEach(k=>LS.removeItem(nsKey(u,k)));Object.entries(save||{}).forEach(([k,v])=>{if(SAVE_KEYS.includes(k)&&typeof v==='string')LS.setItem(nsKey(u,k),v)})}
-  async function pushNow(u){const db=await getDB();if(!db||!accounts[u])return false;const a=accounts[u];
+  async function pushNow(u){const db=await getDB();if(!db||!accounts[u])return false;const a=accounts[u];let credT=0,credits=[];
     try{const cur=await accDoc(db,u).get();const cd=cur.exists?(cur.data()||{}):{};if(cd.banned===true){if(u===sessionUser)kick();return false}
-      const bonus=Math.floor(+cd.bonus||0),from=typeof cd.bonusFrom==='string'?cd.bonusFrom.slice(0,24):'';
+      const wT=+cd.wipeT||0;if(wT>(+LS.getItem('mc-wipe-'+u)||0)){LS.setItem('mc-wipe-'+u,String(wT));if(u===sessionUser&&typeof wipeLocalState==='function'){wipeLocalState();try{toast('An admin reset your account. Fresh start!')}catch(e){}}else{SAVE_KEYS.forEach(k=>LS.removeItem(nsKey(u,k)));LS.setItem(nsKey(u,'casino-money'),'1000')}}
+      // admin payments arrive as credits {t,amt,from}. Each one is applied once: the newest applied time is remembered on this device AND in the cloud, so a failed save can never pay it again
+      const cT0=Math.max(+cd.creditT||0,+LS.getItem('mc-credit-'+u)||0);credT=cT0;credits=Array.isArray(cd.credits)?cd.credits:[];
+      const fresh=credits.filter(c=>c&&+c.t>cT0&&isFinite(+c.amt)).sort((x,y)=>x.t-y.t);
+      let bonus=fresh.reduce((n,c)=>n+Math.floor(+c.amt),0),from=fresh.length?String(fresh[fresh.length-1].from||'').slice(0,24):'';
+      if(fresh.length){credT=Math.max(...fresh.map(c=>+c.t));LS.setItem('mc-credit-'+u,String(credT))}
+      const lb=Math.floor(+cd.bonus||0);   // older style payment: counted once, then remembered
+      if(lb!==0){const tag=lb+'|'+(cd.bonusFrom||'');if(LS.getItem('mc-lbonus-'+u)!==tag){LS.setItem('mc-lbonus-'+u,tag);bonus+=lb;if(!from)from=typeof cd.bonusFrom==='string'?cd.bonusFrom.slice(0,24):''}}
       if(bonus!==0&&u===sessionUser&&typeof setMoney==='function'){setMoney(Math.max(0,money+bonus));if(bonus>0){toast(from?`🎁 ${from} sent you ${fmt(bonus)}!`:`🎁 You got ${fmt(bonus)}!`);try{Sound.big()}catch(e){}}else{toast(`${from||'An admin'} took ${fmt(-bonus)} from you`);try{Sound.lose()}catch(e){}}}
       else if(bonus!==0){let mm=0;try{mm=+JSON.parse(LS.getItem(nsKey(u,'casino-money'))||'0')||0}catch(e){}LS.setItem(nsKey(u,'casino-money'),JSON.stringify(Math.max(0,mm+bonus)))}
       const xb=Math.floor(+cd.xpbonus||0);if(xb!==0){try{if(u===sessionUser)MPass.addXP(xb,'admin');else MPass.addXPFor(u,xb)}catch(e){}}
       if(cd.pass==='add'||cd.pass==='cancel'||cd.pass==='keep'){try{if(u===sessionUser)MPass.adminPass(cd.pass);else MPass.passFor(u,cd.pass)}catch(e){}}}catch(e){}
     const upd=+LS.getItem(nsKey(u,'_updated'))||Date.now();
     const sv=localSave(u);let m=0,pn=a.name,fr=null;try{m=Math.floor(+JSON.parse(sv['casino-money']||'0'))||0}catch(e){}try{const pr=JSON.parse(sv['casino-profile']||'{}');if(pr&&pr.name)pn=String(pr.name).slice(0,24);var dv=!!(pr&&pr.dev)}catch(e){}let ti=null;try{const sd=JSON.parse(sv['casino-shop']||'{}');fr=sd.eq||null;ti=sd.eqTitle||null}catch(e){}
-    try{await accDoc(db,u).set({name:a.name,salt:a.salt,alg:a.alg||'p',hash:a.hash,created:a.created||Date.now(),updated:upd,save:sv,money:m,pname:pn,frame:fr,title:ti,dev:typeof dv!=='undefined'&&dv,bonus:0,bonusFrom:'',xpbonus:0,pass:'',seen:document.visibilityState==='hidden'||(()=>{try{return JSON.parse(localStorage.getItem('casino-settings')||'{}').showOnline===false}catch(e){return false}})()?0:Date.now()});cloudOK=true;cloudMsg='';return true}
+    try{const body={name:a.name,salt:a.salt,alg:a.alg||'p',hash:a.hash,created:a.created||Date.now(),updated:upd,save:sv,money:m,pname:pn,frame:fr,title:ti,dev:typeof dv!=='undefined'&&dv,bonus:0,bonusFrom:'',creditT:credT,xpbonus:0,pass:'',seen:document.visibilityState==='hidden'||(()=>{try{return JSON.parse(localStorage.getItem('casino-settings')||'{}').showOnline===false}catch(e){return false}})()?0:Date.now()};
+      const ref=accDoc(db,u);if(typeof ref.update==='function')await ref.update(body);else await ref.set({...body,credits});cloudOK=true;cloudMsg='';return true}
     catch(e){cloudOK=false;cloudMsg=e&&e.code==='invalid_argument'?'readonly':'down';return false}finally{paint()}}
   let pushT=0,pushing=false,again=false;
   // heartbeat so other players can see you're online (green dot)
@@ -1808,10 +1823,23 @@ const Auth=(()=>{
         seen:+x.seen||0,created:+x.created||0,bets:Math.max(0,+pr.bets||0),highest:Math.max(+pr.highest||0,+x.money||0),owned:Array.isArray(sh.owned)?sh.owned.length:0,back:typeof sh.eqBack==='string'?sh.eqBack:null}})}
   async function give(name,amt,from){const db=await getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');const u=String(name).trim().toLowerCase();
     if(!/^[a-z0-9_]{3,16}$/.test(u))throw new Error('That isn\'t a valid username');const sn=await accDoc(db,u).get();if(!sn.exists)throw new Error(`No player called "${name}"`);
-    const d={...sn.data()};d.bonus=Math.floor(+d.bonus||0)+amt;d.money=Math.max(0,Math.floor(+d.money||0)+amt);d.bonusFrom=from;
+    const d={...sn.data()};
     if(u===sessionUser){setMoney(Math.max(0,money+amt));return d.name||u}
-    await accDoc(db,u).set(d);return d.pname||d.name||u}
+    const list=(Array.isArray(d.credits)?d.credits:[]).filter(c=>c&&+c.t>0),t=Math.max(Date.now(),(+d.creditT||0)+1,list.reduce((n,c)=>Math.max(n,+c.t),0)+1);
+    list.push({t,amt:Math.trunc(amt),from:String(from||'An admin').slice(0,24)});
+    const patch={credits:list.slice(-40),money:Math.max(0,Math.floor(+d.money||0)+amt)},ref=accDoc(db,u);
+    if(typeof ref.update==='function')await ref.update(patch);else await ref.set({...d,...patch});
+    return d.pname||d.name||u}
   const adminGive=(name,amt)=>give(name,amt,'An admin');
+  // admin wipe: the player's cloud save is emptied right away, and a wipe stamp makes their game reset itself the next time it syncs (each stamp is applied once)
+  const wipeLocal=()=>{if(!sessionUser)return;SAVE_KEYS.forEach(k=>LS.removeItem(nsKey(sessionUser,k)));LS.setItem(nsKey(sessionUser,'_updated'),String(Date.now()))};
+  async function adminWipe(name){const db=await getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');const u=String(name).trim().toLowerCase();
+    if(!/^[a-z0-9_]{3,16}$/.test(u))throw new Error('That isn\'t a valid username');const ref=accDoc(db,u),sn=await ref.get();if(!sn.exists)throw new Error(`No player called "${name}"`);
+    const d=sn.data()||{},t=Math.max(Date.now(),(+d.wipeT||0)+1,(+d.creditT||0)+1);
+    if(u===sessionUser){LS.setItem('mc-wipe-'+u,String(t));wipeLocalState();pushLoop()}
+    const patch={wipeT:t,save:{},money:1000,pname:d.name||u,frame:null,title:null,dev:false,updated:t,credits:[],creditT:t,bonus:0,bonusFrom:'',xpbonus:0,pass:''};
+    if(typeof ref.update==='function')await ref.update(patch);else await ref.set({...d,...patch});
+    return d.name||u}
   // Mango Pass XP from the admin panel: stored on their account, added the next time their game saves
   async function adminXP(name,amt){const db=await getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');const u=String(name).trim().toLowerCase();
     if(!/^[a-z0-9_]{3,16}$/.test(u))throw new Error('That isn\'t a valid username');
@@ -1835,8 +1863,8 @@ const Auth=(()=>{
     setMoney(money-amt);try{const who=await give(to,amt,myName());pushLoop();return who}catch(e){setMoney(money+amt);throw e}}
   // check now and then for money other players sent you, so it arrives while you're online
   setInterval(async()=>{if(!sessionUser||document.visibilityState==='hidden')return;const db=await getDB();if(!db)return;
-    try{const s=await accDoc(db,sessionUser).get();const x=s.exists?(s.data()||{}):{};if(x.banned===true)kick();else if(Math.floor(+x.bonus||0)!==0||Math.floor(+x.xpbonus||0)!==0)pushLoop()}catch(e){}},60000);
-  return{open,top,players,adminGive,adminXP,adminPass,setBan,tip,getDB,myName,sha:sha256,save:()=>pushLoop(),get user(){return sessionUser}};
+    try{const s=await accDoc(db,sessionUser).get();const x=s.exists?(s.data()||{}):{};if(x.banned===true)kick();else{const t0=Math.max(+x.creditT||0,+LS.getItem('mc-credit-'+sessionUser)||0);if((+x.wipeT||0)>(+LS.getItem('mc-wipe-'+sessionUser)||0)||Math.floor(+x.bonus||0)!==0||Math.floor(+x.xpbonus||0)!==0||(Array.isArray(x.credits)&&x.credits.some(c=>c&&+c.t>t0)))pushLoop()}}catch(e){}},60000);
+  return{open,top,players,adminGive,adminWipe,wipeLocal,adminXP,adminPass,setBan,tip,getDB,myName,sha:sha256,save:()=>pushLoop(),get user(){return sessionUser}};
 })();
 
 let limboPreview=null;
@@ -2983,6 +3011,12 @@ const Dev=(()=>{let open=false;try{open=sessionStorage.getItem('mc-dev')==='1'}c
   $('devSet').addEventListener('click',()=>{const v=parseAmt($('devMoney').value);if(v>=0&&String($('devMoney').value).trim())setM(v)});
   $('devMoney').addEventListener('keydown',e=>{if(e.key==='Enter')$('devSet').click()});
   document.querySelectorAll('[data-dadd]').forEach(b=>b.addEventListener('click',()=>setM(money+ +b.dataset.dadd)));
+  $('devWipe').addEventListener('click',()=>{const name=$('devWipeUser').value.trim(),M=$('devWipeMsg');
+    if(!name){M.textContent='Type the username to wipe';return}
+    Net.ask('Wipe player data?',`This resets ${name} to $1.000 (Wood tier) and removes their goodies, pass progress, boosts and stats. It can't be undone.`,async()=>{
+      $('devWipe').disabled=true;M.textContent='Wiping…';
+      try{const who=await Auth.adminWipe(name);M.textContent=`Wiped ${who}. Their game resets the next time it syncs (right away if they're online).`;Sound.click();$('devWipeUser').value=''}
+      catch(e){M.textContent=e&&e.message?e.message:'Couldn\'t wipe. Try again'}finally{$('devWipe').disabled=false}},()=>{})});
   $('devTake').addEventListener('click',async()=>{const name=$('devGiveUser').value.trim(),amt=parseAmt($('devGiveAmt').value),M=$('devGiveMsg');
     if(!name){M.textContent='Type a username first';return}if(!(amt>0)){M.textContent='Type an amount, like 10k or 1m';return}
     $('devTake').disabled=true;M.textContent='Taking…';
@@ -3034,6 +3068,10 @@ const Dev=(()=>{let open=false;try{open=sessionStorage.getItem('mc-dev')==='1'}c
   return{}})();
 $('clearBtn').addEventListener('click',()=>{Sound.click();$('clearDlg').hidden=false;$('clearNo').focus()});
 $('clearNo').addEventListener('click',()=>{$('clearDlg').hidden=true});
+// resets everything this device holds for the signed-in player (used by the admin wipe)
+function wipeLocalState(){try{Auth.wipeLocal()}catch(e){}
+  profile={name:'Player',bets:0,highest:1000};shopData={owned:[],eq:null,eqTitle:null,eqBack:null,eqGrad:null};boostUntil=0;triUntil=0;giftAt=0;xdAt=0;
+  try{reloadState()}catch(e){}try{$('nameIn').value='Player';shownTier=null;setMoney(1000)}catch(e){}}
 $('clearYes').addEventListener('click',()=>{try{['casino-money','casino-profile','casino-audio','casino-crash','casino-shop','casino-boost','casino-boost3','casino-bfpack','casino-bfdone','casino-xmdaily','casino-advent'].forEach(k=>Store.removeItem(k))}catch(e){}
   profile={name:'Player',bets:0,highest:1000};shopData={owned:[],eq:null,eqTitle:null,eqBack:null,eqGrad:null};boostUntil=0;triUntil=0;giftAt=0;xdAt=0;$('nameIn').value='Player';shownTier=null;setMoney(1000);$('clearDlg').hidden=true;toast('All data cleared. Fresh start!')});
 const audioLabels=()=>{};
