@@ -741,6 +741,26 @@ body.calm .fx-spin,body.calm .fx-rspin,body.calm .fx-pulse,body.calm .fx-zap,bod
 .av.ultra-frame:before{content:"";position:absolute;z-index:3;inset:0;border-radius:50%;padding:clamp(1.5px,1.35%,4px);background:linear-gradient(115deg,#ff3df5,#654bff,#22d3ee,#8b5cf6,#ff3df5,#1d4ed8,#ff3df5);background-size:300% 300%;animation:ultragalaxy 4s linear infinite;pointer-events:none; -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;box-shadow:0 0 clamp(4px,4%,14px) rgba(147,51,234,.7)}
 .av.ultra-frame:after{content:"";position:absolute;z-index:2;inset:1px;border-radius:50%;box-shadow:0 0 clamp(4px,3.8%,13px) rgba(34,211,238,.32),inset 0 0 clamp(3px,2.6%,9px) rgba(168,85,247,.22);pointer-events:none}
 body.calm .av.ultra-frame:before{animation:none}
+
+/* ===== Mango Pass Ultra ===== */
+.foil,.foiltxt{background:linear-gradient(90deg,#ff3df5,#7a5cff,#2bd9ff,#5cff7a,#ffd54a,#ff3df5) 0 50%/300% 100%;animation:ultrash 3s linear infinite}
+.foiltxt{-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:900}
+.ps-ultra{display:inline-block;margin-left:8px;padding:3px 12px;border-radius:999px;font:900 13px/1.4 Inter,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 6px rgba(255,61,245,.8);vertical-align:middle;box-shadow:0 0 14px rgba(255,61,245,.55),inset 0 0 0 1.5px rgba(255,255,255,.7)}
+.ps-owned.foil{color:#fff;text-shadow:0 1px 2px #000}
+.foilbtn{background:linear-gradient(90deg,#ff3df5,#7a5cff,#2bd9ff,#5cff7a,#ffd54a,#ff3df5) 0 50%/300% 100%!important;animation:ultrash 3s linear infinite;color:#fff!important;text-shadow:0 1px 2px #000,0 0 6px rgba(26,6,48,.9);border:2px solid #fff!important;box-shadow:0 0 16px rgba(255,61,245,.6)}
+.ps-labels{grid-template-rows:118px 118px 30px 118px!important}
+.ps-labels .lu{background:linear-gradient(180deg,#ff3df5,#7a5cff,#2bd9ff,#5cff7a,#ffd54a,#ff3df5) 50% 0/100% 300%;color:#fff;text-shadow:0 1px 2px #000;animation:ultrashv 3s linear infinite}
+@keyframes ultrashv{0%{background-position:50% 0}100%{background-position:50% 300%}}
+.pcol{grid-template-rows:118px 118px 30px 118px!important}
+.rw.ultr{background:linear-gradient(115deg,rgba(255,61,245,.38),rgba(122,92,255,.38),rgba(43,217,255,.38),rgba(92,255,122,.34),rgba(255,213,74,.4),rgba(255,61,245,.38)) 0 0/300% 100%;border-color:rgba(255,255,255,.7);box-shadow:0 0 12px rgba(255,61,245,.4);animation:ultrash 4s linear infinite}
+.rw.ultr.ready{animation:ultrash 4s linear infinite,rwpulse 1.4s ease-in-out infinite}
+.psgate{grid-column:span 3;display:grid;align-content:center;justify-items:center;gap:10px;text-align:center;padding:16px;border-radius:18px;border:2px solid #fff;background:linear-gradient(115deg,rgba(255,61,245,.3),rgba(43,217,255,.28),rgba(255,213,74,.3)),#14052b;box-shadow:0 0 24px rgba(255,61,245,.45)}
+.psgate .gt-t{font:900 28px Inter,sans-serif}.psgate p{margin:0;font-size:13px;line-height:1.35;color:#f3e8ff}
+body.calm .foil,body.calm .foiltxt,body.calm .foilbtn,body.calm .rw.ultr,body.calm .ps-labels .lu{animation:none}
+.card.back.cb_ufoil.cb_ufoil,body[data-cb=cb_ufoil] .card.back{background:linear-gradient(115deg,#ff3d71,#ffb23d,#fff23d,#3dff8a,#3dc8ff,#8a3dff,#ff3d71) 0 0/300% 100%;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px rgba(0,0,0,.35);animation:ultrash 4s linear infinite}
+.card.back.cb_uprism.cb_uprism,body[data-cb=cb_uprism] .card.back{background:radial-gradient(circle at 50% 50%,#fff 0 6%,transparent 18%),conic-gradient(from 0deg at 50% 50%,#ff3df5,#7a5cff,#2bd9ff,#5cff7a,#ffd54a,#ff3df5);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #1a0630}
+.card.back.cb_umango.cb_umango,body[data-cb=cb_umango] .card.back{background:radial-gradient(circle at 50% 50%,#ffb347 0 13%,#e8721c 14% 18%,transparent 19%),repeating-conic-gradient(from 0deg at 50% 50%,#1a0630 0 15deg,#43197a 15deg 30deg);box-shadow:inset 0 0 0 3px #ff3df5,inset 0 0 0 5px #1a0630,inset 0 0 0 6.5px #ffd54a}
+body.calm .card.back.cb_ufoil{animation:none}
 /* ===== Ultra rarity + Season 1 ===== */
 @keyframes ultrash{0%{background-position:0 50%}100%{background-position:300% 50%}}
 .rar.ultra{background:linear-gradient(90deg,#ff3df5,#7a5cff,#2bd9ff,#5cff7a,#ffd54a,#ff3df5) 0 50%/300% 100%;color:#fff;border-color:#fff!important;text-shadow:0 1px 2px #000,0 0 6px #ff3df5;animation:ultrash 3s linear infinite;box-shadow:0 0 12px rgba(255,61,245,.6)}
@@ -845,9 +865,9 @@ body.calm .rw.ready{animation:none}
       <span class="rs-n" id="rsN">0 players in</span>
       <button class="btn green" id="rsJoin">Join the rain</button><button class="btn alt" id="rsTip">💸 Tip the rain</button>
     </aside>
-    <button class="newstrip" id="homeNew" aria-label="New in the shop: Gradients Pack and Christmas Pack. Go to the shop">
+    <button class="newstrip" id="homeNew" aria-label="New in the shop: Season 1 Finale Pack and Christmas Pack. Go to the shop">
       <span class="ns-packs" id="nsPacks" aria-hidden="true"></span>
-      <span class="ns-txt"><span class="ns-kick">✨ New in the shop</span><b>Gradients Pack &amp; Christmas Pack</b><span class="ns-sub">Color your chat messages · 25 Christmas 2026 items</span></span>
+      <span class="ns-txt"><span class="ns-kick">✨ New in the shop</span><b>Season 1 Finale Pack &amp; Christmas Pack</b><span class="ns-sub">5 Ultra badge frames · 25 Christmas 2026 items</span></span>
       <span class="ns-go">Shop now →</span>
     </button>
     <p class="acct" id="acctLine"></p>
@@ -1506,16 +1526,16 @@ body.calm .rw.ready{animation:none}
 
   <!-- ADVENT CALENDAR -->
   <section id="v-pass" hidden>
-    <h2>Mango Pass <span class="ps-season">Season 1</span></h2>
+    <h2>Mango Pass <span class="ps-season">Season 1</span><span class="ps-ultra foil">Mango Pass Ultra</span></h2>
     <div class="felt passfelt">
       <div class="ps-top">
         <div class="ps-lv"><b id="psLv">Level 0</b><small id="psXp">0 / 5.000 XP</small></div>
         <div class="ps-bar" aria-hidden="true"><i id="psFill"></i></div>
         <div class="ps-actions"><span id="psOwn"></span><button class="btn green" id="psClaimAll">Claim all</button></div>
       </div>
-      <p class="small" id="psNote" style="margin:-4px 0 0">Win games to earn XP. Free rewards unlock every 200 XP. Mango Pass owners get a reward every 100 XP, better rewards, and the <b>Ultra</b> badge at the end.</p>
+      <p class="small" id="psNote" style="margin:-4px 0 0">Win games to earn XP. Free rewards unlock every 200 XP. Mango Pass owners get a reward every 100 XP and better rewards. <b>Mango Pass Ultra</b> adds a rainbow foil track with Ultra cosmetics, Ultra Packs and 50 more levels.</p>
       <div class="ps-packs" id="psPacks" hidden></div>
-      <div class="ps-trackwrap"><div class="ps-labels" aria-hidden="true"><span class="lp">MANGO PASS</span><span></span><span class="lf">FREE</span></div><div class="ps-track" id="psTrack"></div></div>
+      <div class="ps-trackwrap"><div class="ps-labels" aria-hidden="true"><span class="lu">ULTRA</span><span class="lp">MANGO PASS</span><span></span><span class="lf">FREE</span></div><div class="ps-track" id="psTrack"></div></div>
       <details class="ps-how"><summary>How to earn XP</summary><div class="ps-xpg" id="psHow"></div><p class="small" style="margin:8px 0 0">Bets under $100 don't earn XP. Longer games give more XP.</p></details>
     </div>
   </section>
@@ -1992,7 +2012,7 @@ FRAMES.push(
   {id:'infinity',name:'Infinity Loop',rar:4,price:600000000},{id:'supernova',name:'Mango Supernova',rar:4,price:2000000000});
 FRAMES.push({id:'harvest',name:'Harvest Feast',rar:3,price:0,ex:true},{id:'bfriday',name:'Doorbuster',rar:3,price:0,ex:true});
 const RAR=[['Common','#c3ccd6'],['Rare','#5ea8ff'],['Epic','#c77dff'],['Legendary','#ffb52e'],['Mythic','#ff6ad5'],['Christmas 2026','#ff5a6a'],['Ultra','#ff3df5']];
-const itemTag=f=>f&&f.s1?`<span class="rar s1t${f.rar===6?' ultra':''}">${f.rar===6?'✦ Ultra':'⭐ '+RAR[f.rar][0]} · Season 1</span>`:f&&f.xm&&f.tier!==undefined?`<span class="rar x26">🎄 Christmas 2026 · ${RAR[f.tier][0]}</span>`:rarTag(f.rar);
+const itemTag=f=>f&&f.pu?`<span class="rar ultra">✦ ${f.rar===6?'Ultra':RAR[f.rar][0]} · Pass Ultra</span>`:f&&f.s1?`<span class="rar s1t${f.rar===6?' ultra':''}">${f.rar===6?'✦ Ultra':'⭐ '+RAR[f.rar][0]} · Season 1</span>`:f&&f.xm&&f.tier!==undefined?`<span class="rar x26">🎄 Christmas 2026 · ${RAR[f.tier][0]}</span>`:rarTag(f.rar);
 const rarTag=r=>r===6?'<span class="rar ultra">✦ Ultra</span>':r===5?'<span class="rar x26">🎄 Christmas 2026</span>':`<span class="rar" style="color:${RAR[r][1]};border-color:${RAR[r][1]}">${RAR[r][0]}</span>`;
 const TITLES=[
   {id:'t_rookie',name:'Lucky Rookie',rar:0,price:1000},{id:'t_flip',name:'Coin Flipper',rar:0,price:2000},{id:'t_count',name:'Card Counter',rar:0,price:5000},
@@ -2041,6 +2061,11 @@ FRAMES.push(...[['s1_leaf','Mango Leaves',1],['s1_jungle','Jungle Vines',2],['s1
 TITLES.push(...[['ts1_season','Season 1',0],['ts1_grind','XP Grinder',1],['ts1_pass','Pass Holder',2],['ts1_legend','Mango Legend',3],['ts1_ultra','ULTRA',6]]
   .map(([id,name,rar])=>({id,name,rar,price:0,ex:true,s1:true,kind:'title'})));
 BACKS.push({id:'cb_s1tropic',name:'Tropical Stripes',rar:1,price:0,ex:true,s1:true,kind:'back'},{id:'cb_s1pass',name:'Mango Pass Royale',rar:3,price:0,ex:true,s1:true,kind:'back'});
+// Mango Pass Ultra cosmetics: only from the Ultra track of the pass
+FRAMES.push(...[['u_prism','Prism Halo'],['u_nova','Mango Nova'],['u_aurora','Ultra Aurora'],['u_foil','Foil Crown']].map(([id,name])=>({id,name,rar:6,price:0,ex:true,pu:true})));
+TITLES.push(...[['tu_pass','PASS ULTRA',6],['tu_prism','Prismatic',6],['tu_beyond','Beyond Max',6],['tu_foil','Foil King',4],['tu_titan','Mango Titan',4]]
+  .map(([id,name,rar])=>({id,name,rar,price:0,ex:true,pu:true,kind:'title'})));
+BACKS.push(...[['cb_ufoil','Rainbow Foil',6],['cb_uprism','Prism Deck',6],['cb_umango','Ultra Mango',4]].map(([id,name,rar])=>({id,name,rar,price:0,ex:true,pu:true,kind:'back'})));
 // chat gradients: your chat messages are written in this color fade
 const GRADS=[
   {id:'g_fire',name:'Fire',rar:0,c:['#ff2a2a','#ff9a1f']},{id:'g_ice',name:'Ice',rar:0,c:['#2a6bff','#bfe9ff']},{id:'g_mint',name:'Mint',rar:0,c:['#2bd99a','#c6ffe9']},{id:'g_gum',name:'Bubblegum',rar:0,c:['#ff5ec8','#ffc9ee']},
@@ -2050,6 +2075,10 @@ const GRADS=[
   {id:'g_rainbow',name:'Rainbow',rar:4,c:['#ff4d4d','#ffa64d','#fff04d','#5cff7a','#4dc3ff','#b04dff','#ff4d4d'],anim:1}]
   .map(x=>({...x,kind:'grad',price:[4e6,1e7,4e7,1e8,5e8][x.rar]})); // sells for 2M, 5M, 20M, 50M, 250M
 GRADS.push({id:'g_s1',name:'Mango Juice',rar:3,c:['#ff9a1f','#ffe14a','#ff5e3a','#ffb347','#ff9a1f'],anim:1,kind:'grad',price:0,ex:true,s1:true});
+GRADS.push({id:'g_u_prism',name:'Prism',rar:6,c:['#ff3df5','#7a5cff','#2bd9ff','#5cff7a','#ffd54a','#ff3df5'],anim:1,kind:'grad',price:0,ex:true,pu:true},
+  {id:'g_u_foil',name:'Holo Foil',rar:6,c:['#fff','#ffb3f0','#b3e9ff','#c9ffd9','#fff3b3','#fff'],anim:1,kind:'grad',price:0,ex:true,pu:true},
+  {id:'g_u_nebula',name:'Nebula',rar:4,c:['#7a5cff','#ff3df5','#2bd9ff','#7a5cff'],anim:1,kind:'grad',price:0,ex:true,pu:true},
+  {id:'g_u_sol',name:'Solar Flare',rar:4,c:['#fff3b0','#ffb000','#ff3b1a','#fff3b0'],anim:1,kind:'grad',price:0,ex:true,pu:true});
 const gradHTML=(id,txt)=>`<span class="gtx ${id}">${txt}</span>`;
 (function(){const st=document.createElement('style');st.textContent=GRADS.map(g=>`.gtx.${g.id}{background-image:linear-gradient(90deg,${g.c.join(',')})${g.anim?';background-size:200% 100%;animation:gshine 3s linear infinite':''}}`).join('\n');document.head.appendChild(st)})();
 FRAMES.forEach(f=>f.kind='frame');
@@ -2073,7 +2102,7 @@ const clock=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/360
 
 // every win goes through here so the Money Doubler can double the profit
 const BOOST_CAP=75000000;   // the Money Doubler only boosts up to $75M of profit per win
-function payout(back,staked){try{const k=Rig.keep();if(k<1&&back>staked+1e-9&&Math.random()>k)back=0}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
+function payout(back,staked,noRig){try{if(!noRig){const k=Rig.keep();if(k<1&&back>staked+1e-9&&Math.random()>k)back=0}}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
   let extra=0;const m=boostMult();if(m>1&&back>staked+1e-9)extra=Math.min(back-staked,BOOST_CAP)*(m-1);setMoney(money+back+extra);
   try{if(back>staked+1e-9&&staked>=100)MPass.win(curView,back/staked)}catch(e){}
   if(extra>0){toast(`${m===3?'MEGA TRIPLER':'Money Doubler'}! +${fmt(extra)} extra`);flashBoost()}return extra}
@@ -2089,6 +2118,7 @@ function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#$
   const star5=(x,y,r,fill,rot=0)=>{let d='';for(let i=0;i<10;i++){const a=(i*36+rot-90)*Math.PI/180,rr=i%2?r*.45:r;d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(2)+' '+(y+Math.sin(a)*rr).toFixed(2)}return `<path d="${d}z" fill="${fill}"/>`};
   const heart=(x,y,s,rot,fill)=>`<path transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" d="M0 3C-6-2-3-7 0-4C3-7 6-2 0 3z" fill="${fill}"/>`;
   const mango=(x,y,s,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0-6c6 0 9 6 8 11-1 4-6 6-10 4-4-2-5-7-3-10 1-3 3-5 5-5z" fill="#f6a21a" stroke="#b5520c" stroke-width=".8"/><path d="M1-6c1-2 3-3 5-2-1 2-3 2-5 2z" fill="#3c9a3a"/></g>`;
+  const arcRing=(R,w,n,sat='100%',lum='62%',off=0)=>{let o='';for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1.04)/n*Math.PI*2;o+=`<path d="M${(50+Math.cos(a0)*R).toFixed(2)} ${(50+Math.sin(a0)*R).toFixed(2)}A${R} ${R} 0 0 1 ${(50+Math.cos(a1)*R).toFixed(2)} ${(50+Math.sin(a1)*R).toFixed(2)}" fill="none" stroke="hsl(${(i/n*360+off)%360} ${sat} ${lum})" stroke-width="${w}"/>`}return o};
   const crown=(cy,w)=>`${lg('cr',['#fff6b0','#f3c400','#a87000'],0,1)}<path d="M${50-w} ${cy+10}l-3-14 ${w*.45} 7 ${w*.55}-11 ${w*.55} 11 ${w*.45}-7-3 14z" fill="${F('cr')}" stroke="#7a5200" stroke-width="1.2" stroke-linejoin="round"/><rect x="${50-w}" y="${cy+9}" width="${w*2}" height="3.5" rx="1" fill="#c99412"/><circle cx="50" cy="${cy-1}" r="2.2" fill="#ff4d6d"/><circle cx="${50-w*.55}" cy="${cy+5}" r="1.6" fill="#5ea8ff"/><circle cx="${50+w*.55}" cy="${cy+5}" r="1.6" fill="#5cf2a8"/>`;
   const wing=(col1,col2,dark)=>{const side=sx=>`<g transform="translate(50 50) scale(${sx} 1)"><path d="M26-4C38-20 50-22 50-22C46-12 48-6 46 0C44 6 40 10 34 12C30 13 27 12 25 10" fill="${F('w')}" stroke="${dark}" stroke-width="1"/>`+[0,1,2,3].map(i=>`<path d="M${30+i*4} ${-8+i*5}C${38+i*3} ${-12+i*5} ${44+i} ${-12+i*6} ${47-i} ${-8+i*5}" fill="none" stroke="${dark}" stroke-width=".8" opacity=".6"/>`).join('')+`</g>`;return lg('w',[col1,col2],1,1)+side(1)+side(-1)};
   switch(id){
@@ -2241,13 +2271,25 @@ function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#$
       return{back:rg('td',['rgba(0,180,255,0)','rgba(0,180,255,.1)','rgba(0,120,255,.55)','rgba(0,40,120,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('td')}"/></g>`,
         front:lg('tw',['#bfe9ff','#00e0ff','#2f7bff','#7a5cff'],1,1)+`<g class="fx-spin"><path d="${d}z" fill="none" stroke="${F('tw')}" stroke-width="4"/></g><circle cx="50" cy="50" r="36.5" fill="none" stroke="#bfe9ff" stroke-width="1" opacity=".6"/>`+
           `<g class="fx-rspin">${ring(10,47,(x,y,r,i)=>star(x,y,i%2?1.8:2.8,'#fff'))}</g>`+mango(50,8,1.3,0)}}
-    case's1_ultra':{let arcs='';const R=44;for(let i=0;i<12;i++){const a0=i/12*Math.PI*2,a1=(i+1)/12*Math.PI*2;
-        arcs+=`<path d="M${(50+Math.cos(a0)*R).toFixed(2)} ${(50+Math.sin(a0)*R).toFixed(2)}A${R} ${R} 0 0 1 ${(50+Math.cos(a1)*R).toFixed(2)} ${(50+Math.sin(a1)*R).toFixed(2)}" fill="none" stroke="hsl(${i*30} 100% 62%)" stroke-width="5.5"/>`}
-      return{back:rg('ul',['rgba(255,61,245,0)','rgba(255,61,245,.15)','rgba(255,61,245,.65)','rgba(255,213,74,.35)','rgba(255,61,245,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('ul')}"/></g>`,
-        front:`<circle cx="50" cy="50" r="44" fill="none" stroke="#1a0630" stroke-width="8.5"/><g class="fx-spin">${arcs}</g>`+lg('ug',['#fffbe0','#ffd54a','#c99412'],0,1)+`<circle cx="50" cy="50" r="38.5" fill="none" stroke="${F('ug')}" stroke-width="1.6"/>`+
-          `<g class="fx-rspin">${mango(50,6,1.15,0)+mango(94,50,1.15,90)+mango(50,94,1.15,180)+mango(6,50,1.15,-90)}</g>`+
-          `<g class="fx-pulse">${star(20,20,3.4,'#fff')+star(80,20,3.4,'#ffd54a')+star(80,80,3,'#fff')+star(20,80,3,'#ff9cf6')}</g>`+crown(4,13)+
-          `<g transform="translate(50 91)"><rect x="-17" y="-6" width="34" height="11" rx="5.5" fill="#1a0630" stroke="${F('ug')}" stroke-width="1.4"/><text x="0" y="2.6" text-anchor="middle" font-size="7.6" font-weight="900" font-family="Inter,Arial" letter-spacing=".8" fill="#ffd54a">ULTRA</text></g>`}}
+    case's1_ultra':return{back:rg('ul',['rgba(255,61,245,0)','rgba(255,61,245,.15)','rgba(255,61,245,.7)','rgba(255,213,74,.4)','rgba(255,61,245,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('ul')}"/></g>`,
+        front:lg('ug',['#fffbe0','#ffd54a','#c99412'],0,1)+`<circle cx="50" cy="50" r="43" fill="none" stroke="#12041f" stroke-width="10"/><g class="fx-spin">${arcRing(43,7,24)}</g><circle cx="50" cy="50" r="38.2" fill="none" stroke="${F('ug')}" stroke-width="1.8"/><circle cx="50" cy="50" r="47.6" fill="none" stroke="${F('ug')}" stroke-width="1.2" opacity=".9"/>`+
+          `<g class="fx-rspin">${ring(12,47.6,(x,y,r,i)=>i%3===0?`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(0)})"><path d="M0-2.8L2.2 0 0 2.8-2.2 0z" fill="#fff"/></g>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.1" fill="#ffd54a"/>`)}</g>`+
+          [[50,6.5],[93.5,50],[50,93.5],[6.5,50]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.3" fill="#12041f" stroke="${F('ug')}" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="2.5" fill="${['#ff3df5','#2bd9ff','#5cff7a','#ff9a1f'][i]}"/><circle cx="${x-.8}" cy="${y-.8}" r=".8" fill="#fff"/>`).join('')+
+          `<g class="fx-pulse">${star(17,19,3.2,'#fff')+star(83,19,3.2,'#ffd54a')+star(83,81,3,'#fff')+star(17,81,3,'#ff9cf6')}</g>`+crown(-3,15)+
+          `<g transform="translate(50 91)"><rect x="-19" y="-6.5" width="38" height="12.5" rx="6" fill="#12041f" stroke="${F('ug')}" stroke-width="1.5"/><text x="0" y="2.9" text-anchor="middle" font-size="8" font-weight="900" font-family="Inter,Arial" letter-spacing=".9" fill="#ffd54a">ULTRA</text></g>`};
+    case'u_prism':return{back:rg('pb',['rgba(43,217,255,0)','rgba(122,92,255,.2)','rgba(255,61,245,.6)','rgba(43,217,255,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('pb')}"/></g>`,
+        front:`<circle cx="50" cy="50" r="43" fill="none" stroke="#10042a" stroke-width="9"/><g class="fx-spin">${arcRing(43,6.5,36)}</g><g class="fx-rspin"><circle cx="50" cy="50" r="36.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 5" opacity=".85"/></g>`+
+          `<g class="fx-rspin">${ring(8,47.5,(x,y,r)=>`<path d="M${x.toFixed(1)} ${(y-3).toFixed(1)}L${(x+2.4).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+3).toFixed(1)}L${(x-2.4).toFixed(1)} ${y.toFixed(1)}z" fill="#fff"/>`)}</g>`+
+          `<g class="fx-pulse">${star(50,5,4.2,'#fff')+star(50,95,3,'#ffd54a')+star(7,50,3,'#fff')+star(93,50,3,'#ff9cf6')}</g>`};
+    case'u_nova':{let rays='';for(let i=0;i<20;i++){const a=i/20*Math.PI*2,a0=a-.11,a1=a+.11,R0=39,R1=i%2?45.5:49.5;rays+=`<path d="M${(50+Math.cos(a0)*R0).toFixed(1)} ${(50+Math.sin(a0)*R0).toFixed(1)}L${(50+Math.cos(a)*R1).toFixed(1)} ${(50+Math.sin(a)*R1).toFixed(1)}L${(50+Math.cos(a1)*R0).toFixed(1)} ${(50+Math.sin(a1)*R0).toFixed(1)}z" fill="${i%2?'#ff3df5':'#ffd54a'}"/>`}
+      return{back:rg('nb',['rgba(255,213,74,0)','rgba(255,150,40,.25)','rgba(255,61,245,.6)','rgba(255,61,245,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('nb')}"/></g>`,
+        front:lg('nr',['#fff6b0','#ff9a1f','#ff3df5','#7a1fd1'],1,1)+`<g class="fx-spin">${rays}</g><circle cx="50" cy="50" r="38" fill="none" stroke="#1a0630" stroke-width="7"/><circle cx="50" cy="50" r="38" fill="none" stroke="${F('nr')}" stroke-width="4.5"/><g class="fx-rspin">${ring(8,38,(x,y,r)=>mango(x,y,.62,r))}</g><g class="fx-pulse">${star(14,14,3,'#fff')+star(86,86,3,'#fff')}</g>`}}
+    case'u_aurora':{let w='';for(let k=0;k<3;k++){let d='';for(let i=0;i<=90;i++){const a=i/90*Math.PI*2,R=41+3.2*Math.sin(a*(5+k)+k*2);d+=(i?'L':'M')+(50+Math.cos(a)*R).toFixed(2)+' '+(50+Math.sin(a)*R).toFixed(2)}w+=`<path d="${d}z" fill="none" stroke="${['#5cff9a','#2bd9ff','#c26bff'][k]}" stroke-width="${3.4-k*.6}" opacity=".9"/>`}
+      return{back:rg('ab',['rgba(92,255,154,0)','rgba(43,217,255,.18)','rgba(194,107,255,.55)','rgba(92,255,154,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('ab')}"/></g>`,
+        front:`<circle cx="50" cy="50" r="42" fill="none" stroke="#06142a" stroke-width="8"/><g class="fx-spin">${w}</g><g class="fx-rspin">${ring(14,47,(x,y,r,i)=>star(x,y,i%2?1.6:2.6,'#fff'))}</g><g class="fx-pulse">${star(50,5,3.6,'#bfffe0')+star(50,95,3.6,'#e2c4ff')}</g>`}}
+    case'u_foil':return{back:rg('fb',['rgba(255,255,255,0)','rgba(255,240,170,.25)','rgba(255,200,60,.6)','rgba(255,255,255,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('fb')}"/></g>`,
+        front:lg('fg',['#fffbe0','#ffd54a','#a87000','#ffe98a','#fffbe0'],1,1)+`<circle cx="50" cy="50" r="42" fill="none" stroke="#3a2600" stroke-width="9"/><circle cx="50" cy="50" r="42" fill="none" stroke="${F('fg')}" stroke-width="6.5"/><g class="fx-spin" opacity=".55">${arcRing(42,6.5,30,'100%','70%')}</g><circle cx="50" cy="50" r="37" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/>`+
+          [[50,92],[8,50],[92,50]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#3a2600" stroke="${F('fg')}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="2.3" fill="${['#ff3df5','#2bd9ff','#5cff7a'][i]}"/>`).join('')+crown(-3,17)+`<g class="fx-pulse">${star(20,22,3,'#fff')+star(80,22,3,'#fff')+star(30,86,2.4,'#ffd54a')+star(70,86,2.4,'#ffd54a')}</g>`};
     case'xm_star':{const flake=(x,y,k)=>`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"><path d="M0-5V5M-5 0H5M-3.5-3.5L3.5 3.5M-3.5 3.5L3.5-3.5M0-5l-1.5-1.5M0-5l1.5-1.5M0 5l-1.5 1.5M0 5l1.5 1.5"/></g>`;
       return{back:rg('ns',['rgba(56,255,176,0)','rgba(56,255,176,.15)','rgba(122,60,255,.55)','rgba(56,255,176,0)'])+`<g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F('ns')}"/></g>`,
         front:lg('nr',['#38ffb0','#4dc3ff','#b04dff','#ff6ad5'],1,1)+`<circle cx="50" cy="50" r="42" fill="none" stroke="${F('nr')}" stroke-width="3.5"/><g class="fx-rspin">${ring(12,44,(x,y,r,i)=>i%3===0?flake(x,y,.95):`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.4" fill="#fff"/>`)}</g>`+
@@ -2384,6 +2426,8 @@ const PACKS=[
     desc:'Five exclusive Ultra badge frames with animated galaxy outlines: 100% Ultra! Every opening gives one!',label:'S1 FINALE',c:['#a855f7','#10142f','#20d9e8'],ink:'#fff',
     pool:()=>FRAMES.filter(f=>f.s1f)},
   {id:'xmas',name:'Christmas Pack',price:50000000,special:true,odds:[0,0,0,0,0,100],desc:`${XMAS.length} Christmas 2026 frames, titles and card backs, all equally likely`,label:'XMAS',c:['#4be07a','#1a7a3a','#08321a'],ink:'#fff',pool:()=>XMAS},
+  {id:'ultra',name:'Ultra Pack',price:750000000,special:true,odds:[0,0,35,60,4,0,1],desc:'Epic 35% · Legendary 60% · Mythic 4% · and a 1% shot at an Ultra badge frame',label:'ULTRA',c:['#ff3df5','#4b1fb0','#0d0830'],ink:'#fff',
+    pool:()=>[...FRAMES,...TITLES,...BACKS,...GRADS].filter(f=>f.rar===6?!!f.s1f:(f.rar>=2&&f.rar<=4&&!f.ex&&f.price>0))},
   {id:'grads',name:'Gradients Pack',price:150000000,odds:[50,30,14,5,1],desc:'A gradient color for your chat messages (16 to collect)',label:'COLORS',c:['#ffb347','#c33cff','#22227a'],ink:'#fff',pool:()=>GRADS},
   {id:'misc',name:'Misc Pack',price:1000000,odds:[45,35,17,2.9,0.1],desc:'A random badge frame, title or card back',label:'MISC',c:['#2bd99a','#0e7a58','#063a2a'],ink:'#eafff6',pool:MISC},
   {id:'backs',name:'Card Back Pack',price:5000000,odds:[65,20,12,1.9,0.1],desc:'A random card back',label:'BACKS',c:['#5ea8ff','#2a4fb3','#0d1c52'],ink:'#e6f0ff',pool:()=>BACKS},
@@ -2397,6 +2441,7 @@ function packSVG(p,big){const u='pk'+p.id+(big?'b':'s')+(++fxUid),[c1,c2,c3]=p.c
     :p.id==='grads'?`<g transform="translate(50 66)"><defs><linearGradient id="${u}r" x1="0" x2="1"><stop offset="0" stop-color="#ff4d4d"/><stop offset=".25" stop-color="#ffd54a"/><stop offset=".5" stop-color="#5cff7a"/><stop offset=".75" stop-color="#4dc3ff"/><stop offset="1" stop-color="#ff6ad5"/></linearGradient></defs><circle r="22" fill="url(#${u}r)" stroke="#fff" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="19" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1">Aa</text></g>`
     :p.id==='backs'?`<g transform="translate(50 66)"><rect x="-17" y="-22" width="26" height="36" rx="4" fill="#fff" transform="rotate(-14)"/><rect x="-10" y="-20" width="26" height="36" rx="4" fill="${c2}" stroke="#fff" stroke-width="2.5" transform="rotate(10)"/><path d="M-3-12l12 0M-3-6l12 0M-3 0l12 0M-3 6l12 0" stroke="${c1}" stroke-width="2" transform="rotate(10)"/></g>`
     :p.id==='s1finale'?`<g transform="translate(50 66)"><circle r="34" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="3 4"/><circle r="24" fill="#17123d" stroke="#d8b4fe" stroke-width="3"/><path d="M0-34L7-12 28-21 15 0 29 17 7 13 0 35-7 13-29 17-15 0-28-21-7-12z" fill="#a855f7" stroke="#e9d5ff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">S1</text></g>`
+    :p.id==='ultra'?`<g transform="translate(50 66)"><defs><linearGradient id="${u}ur" x1="0" x2="1"><stop offset="0" stop-color="#ff3df5"/><stop offset=".3" stop-color="#ffd54a"/><stop offset=".6" stop-color="#5cff7a"/><stop offset="1" stop-color="#2bd9ff"/></linearGradient></defs><circle r="26" fill="#12062a" stroke="url(#${u}ur)" stroke-width="5"/><path d="M0-18L5-5 18 0 5 5 0 18-5 5-18 0-5-5z" fill="url(#${u}ur)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></g>`
     :p.id==='titles'?`<g transform="translate(50 66)"><path d="M-26-6h52v14h-52z" fill="#fff"/><path d="M-26-6l-8 7 8 7M26-6l8 7-8 7" fill="#ffd54a"/><path d="M-14-24l6 8 8-12 8 12 6-8 2 14h-32z" fill="#ffd54a" stroke="#a87000" stroke-width="1.5" stroke-linejoin="round"/><path d="M-16 1h32" stroke="${c2}" stroke-width="3" stroke-linecap="round"/></g>`
     :`<g transform="translate(50 66)"><circle r="21" fill="none" stroke="#ffd54a" stroke-width="5" stroke-dasharray="6 3"/><circle r="13" fill="#fff"/><path d="M0-8l2.4 5 5.6.8-4 4 1 5.6L0 4.8-5 7.4l1-5.6-4-4 5.6-.8z" fill="${c2}"/><rect x="18" y="-26" width="15" height="21" rx="2.5" fill="#fff" stroke="${c2}" stroke-width="2" transform="rotate(18 25 -15)"/></g>`;
   return `<svg class="pk" viewBox="0 0 100 140" aria-hidden="true"><defs><linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".5" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient>
@@ -2412,7 +2457,7 @@ function packSVG(p,big){const u='pk'+p.id+(big?'b':'s')+(++fxUid),[c1,c2,c3]=p.c
 const pct=n=>String(n).replace(/\.0+$/,'')+'%';
 const xdLeft=()=>devFlag('devGift')?-1:xdAt+GIFT_MS-Date.now();
 const packPrice=p=>p.daily?(xdLeft()<=0?'FREE · Ready!':'Next in '+clock(xdLeft())):fmt(p.price);
-function renderPacks(){$('shPacks').innerHTML=PACKS.map(p=>`<button class="packcard${p.daily?' daily':''}" data-pack="${p.id}" aria-label="${p.name}, ${p.daily?'free':fmt(p.price)}. See the odds">${packSVG(p)}<b>${p.name}</b><span class="newtag pknew">NEW</span><small>${p.desc}</small><span class="price"${p.daily?' id="xdPrice"':''}>${packPrice(p)}</span></button>`).join('')}
+function renderPacks(){$('shPacks').innerHTML=PACKS.map(p=>`<button class="packcard${p.daily?' daily':''}" data-pack="${p.id}" aria-label="${p.name}, ${p.daily?'free':fmt(p.price)}. See the odds">${packSVG(p)}<b>${p.name}</b>${p.id==='s1finale'||p.id==='xmas'?'<span class="newtag pknew">NEW</span>':''}<small>${p.desc}</small><span class="price"${p.daily?' id="xdPrice"':''}>${packPrice(p)}</span></button>`).join('')}
 let packCur=null,packBusy=false;
 function showPack(id){const p=PACKS.find(x=>x.id===id);if(p)showPackObj(p)}
 function showPackObj(p){packCur=p;packBusy=false;Sound.click();
@@ -4376,14 +4421,15 @@ const Limbo=(()=>{
   $('lTarget').addEventListener('change',()=>{$('lTarget').value=target().toFixed(2);limboPreview()});
   function play(){if(busy)return;const t=target();if(!take(bets.limbo)){say('lMsg','Not enough money for that bet','lose');return}
     busy=true;$('lGo').disabled=true;const stake=bets.limbo;
-    const u=rand();const roll=rand()<0.04?1:Math.max(1,Math.floor(0.99/(1-u)*100)/100);// fair roll, plus an extra 4% chance of an instant 1.00×
+    const u=rand();let roll=rand()<0.04?1:Math.max(1,Math.floor(0.99/(1-u)*100)/100);// fair roll, plus an extra 4% chance of an instant 1.00×
+    try{const k=Rig.keep();if(roll>=t&&k<1&&Math.random()>k)roll=Math.max(1,Math.floor((1+rand()*(t-1))*100)/100)}catch(e){}   // admin rig: decided before the roll is shown, so the screen matches what you get paid
     const shown=Math.min(roll,Math.max(t*1.2,2));const t0=performance.now(),D=900;let lastF=0;
     $('lNum').style.color='';
     (function frame(now){const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);const v=1+(shown-1)*e;
       $('lNum').textContent=(p<1?v:roll).toFixed(2)+'×';if(now-lastF>60){Sound.rise(300+Math.min(1200,v*60));lastF=now}
       if(p<1)requestAnimationFrame(frame);else done()})(t0);
     function done(){busy=false;$('lGo').disabled=false;
-      if(roll>=t){const w=stake*t;payout(w,stake);$('lNum').style.color='#9cf0b6';say('lMsg',`Rolled ${roll.toFixed(2)}×. You win ${fmt(w-stake)}!`,'win');t>=10?Sound.big():Sound.win()}
+      if(roll>=t){const w=stake*t;payout(w,stake,true);$('lNum').style.color='#9cf0b6';say('lMsg',`Rolled ${roll.toFixed(2)}×. You win ${fmt(w-stake)}!`,'win');t>=10?Sound.big():Sound.win()}
       else{$('lNum').style.color='#ffb0a8';say('lMsg',`Rolled ${roll.toFixed(2)}×, needed ${t.toFixed(2)}×. −${fmt(stake)}`,'lose');Sound.lose()}}}
   $('lGo').addEventListener('click',play);betBox($('lBet'),'limbo');limboPreview();return{};
 })();
@@ -5076,7 +5122,7 @@ const Players=(()=>{let busy=false,rows=[],sel=null;const esc=t=>{const s=docume
     $('plAv').innerHTML=avatar(t,fr(r));$('plName').innerHTML=`<span ${nameStyle(r)}>${esc(r.name)}</span>`;$('plTag').innerHTML=tag(r);
     $('plStatus').innerHTML=on?'<span class="pldot on"></span> Online now':`<span class="pldot"></span> Offline · last seen ${ago(r.seen)}`;
     const nextT=TIERS[t+1];
-    const st=[['Rank',`#${i+1} of ${rows.length}`],['Money',fmt(r.money)],['Tier',TIERS[t].name],['Next tier',nextT?`${nextT.name} (${fmt(nextT.min)})`:'Top tier!'],
+    const st=[['Rank',`#${i+1} of ${rows.length}`],['Money',fmt(r.money)],['Tier',TIERS[t].name],['Next tier',nextT?`${nextT.name} (${tierMin(nextT.min)})`:'Top tier!'],
       ['Highest money',fmt(r.highest)],['Bets placed',(r.bets||0).toLocaleString('de-DE')],['Goodies owned',String(r.owned)],['Joined',day(r.created)]];
     $('plStats').innerHTML=st.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')+(bk?`<div class="wide"><div class="card back ${bk.id} ${bk.id}"></div><span><dt>Card back</dt><dd>${bk.name}</dd></span></div>`:'');
     const self=r.id===Auth.user;$('plTip').hidden=self;
@@ -5292,7 +5338,7 @@ function isaiahFix(){try{if(!sessionUser||String(sessionUser).toLowerCase()!=='i
   return true}catch(e){return false}}
 // ===== MANGO PASS · SEASON 1 =====
 // XP for every win. Free track: a reward every 200 XP. Mango Pass: a reward every 100 XP (better ones) and the Ultra badge at the end.
-const MPass=(()=>{const SEASON=1,STEP=100,MAX=5000,PRICE=500000000,KEY='casino-pass';
+const MPass=(()=>{const SEASON=1,STEP=100,MAX=5000,MAXU=10000,PRICE=500000000,UPRICE=3500000000,KEY='casino-pass';
   // XP per win. Longer games give more; quick ones give less. Mango Strike: 1st place / 2nd place.
   const XP={fps:[60,35],pool:50,chess:50,poker:14,c4:30,darts:15,horse:15,bingo:15,bj:12,board:12,tcp:8,war:6,reddog:6,baccarat:6,craps:6,roulette:6,vpoker:6,
     dt:5,ab:5,hilo:5,keno:5,slots:4,scratch:4,wheel:4,mines:4,plinko:3,dice:3,coin:3,crash:3,limbo:2};
@@ -5306,24 +5352,28 @@ const MPass=(()=>{const SEASON=1,STEP=100,MAX=5000,PRICE=500000000,KEY='casino-p
   const PASS=[c(5e6),p('misc'),c(8e6),b(10),i('ts1_pass'),c(10e6),p('backs'),p('s1'),c(12e6),i('s1_tropic'),c(15e6),p('titles'),b(10),c(18e6),p('grads'),
     p('s1'),c(20e6),p('misc'),c(25e6),i('cb_s1pass'),c(25e6),p('xmas'),b(15),p('s1'),i('s1_sunset'),c(30e6),p('titles'),c(35e6),p('backs'),i('g_s1'),
     c(40e6),p('s1'),b(15),c(45e6),i('ts1_legend'),p('xmas'),c(50e6),p('grads'),c(55e6),i('s1_volcano'),c(60e6),p('s1'),b(20),c(75e6),i('s1_tidal'),
-    p('xmas'),c(100e6),i('ts1_ultra'),p('grads'),i('s1_ultra')];                                                              // 50 rewards, every 100 XP
+    p('xmas'),c(100e6),c(150e6),p('grads'),p('s1')];                                                              // 50 rewards, every 100 XP
   // the Season 1 Pack: a special pack you only get from the pass (no commons, better odds)
   const S1PACK={id:'s1',name:'Season 1 Pack',price:0,odds:[0,50,35,12,3],desc:'A special pack from the Mango Pass: no commons!',label:'SEASON 1',c:['#ffe14a','#ff8a1f','#7a2b00'],ink:'#2a1200',pool:MISC};
+  // the Ultra track: 100 rewards, one every 100 XP. Levels 51-100 only exist here
+  const ULT=(()=>{const S={5:i('tu_pass'),10:p('ultra'),15:i('cb_ufoil'),20:i('g_u_nebula'),25:i('u_prism'),30:p('ultra'),35:i('tu_foil'),40:i('ts1_ultra'),45:i('cb_uprism'),48:i('g_u_sol'),50:i('s1_ultra'),
+      55:i('tu_titan'),60:p('ultra'),65:i('u_nova'),70:i('g_u_prism'),75:i('cb_umango'),80:p('ultra'),85:i('tu_prism'),90:i('u_aurora'),95:i('g_u_foil'),98:i('tu_beyond'),100:i('u_foil')},rot=['misc','backs','titles','grads','xmas'];let ri=0;const a=[];
+    for(let k=1;k<=100;k++){if(S[k]){a.push(S[k]);continue}const m=k%4,cash=k<=50?10e6+k*3e6:200e6+(k-50)*15e6;a.push(m===1||m===3?c(cash):m===2?p(rot[ri++%rot.length]):b(k<=50?20:30))}return a})();
   const packOf=id=>id==='s1'?S1PACK:PACKS.find(x=>x.id===id);
   let d;
-  function load(){d={season:SEASON,xp:0,prem:false,cf:[],cp:[],packs:[]};
-    try{const x=JSON.parse(Store.getItem(KEY)||'null');if(x&&x.season===SEASON)d={...d,...x,xp:Math.max(0,Math.floor(+x.xp||0)),cf:Array.isArray(x.cf)?x.cf:[],cp:Array.isArray(x.cp)?x.cp:[],packs:Array.isArray(x.packs)?x.packs.filter(packOf):[],prem:x.prem===true}}catch(e){}
+  function load(){d={season:SEASON,xp:0,prem:false,ult:false,cf:[],cp:[],cu:[],packs:[]};
+    try{const x=JSON.parse(Store.getItem(KEY)||'null');if(x&&x.season===SEASON)d={...d,...x,xp:Math.max(0,Math.floor(+x.xp||0)),cf:Array.isArray(x.cf)?x.cf:[],cp:Array.isArray(x.cp)?x.cp:[],cu:Array.isArray(x.cu)?x.cu:[],ult:x.ult===true,packs:Array.isArray(x.packs)?x.packs.filter(packOf):[],prem:x.prem===true}}catch(e){}
     paintPill()}
   const save=()=>{try{Store.setItem(KEY,JSON.stringify(d))}catch(e){}};
-  const lv=()=>Math.min(MAX,d.xp)/STEP|0;                                   // pass level (0-50)
+  const cap=()=>d.ult?MAXU:MAX,lv=()=>Math.min(cap(),d.xp)/STEP|0;                                   // pass level (0-50)
   const freeOpen=k=>d.xp>=k*200,passOpen=k=>d.xp>=k*STEP;
-  const readyCount=()=>FREE.filter((r,j)=>freeOpen(j+1)&&!d.cf.includes(j+1)).length+(d.prem?PASS.filter((r,j)=>passOpen(j+1)&&!d.cp.includes(j+1)).length:0);
+  const readyCount=()=>FREE.filter((r,j)=>freeOpen(j+1)&&!d.cf.includes(j+1)).length+(d.prem?PASS.filter((r,j)=>passOpen(j+1)&&!d.cp.includes(j+1)).length:0)+(d.ult?ULT.filter((r,j)=>passOpen(j+1)&&!d.cu.includes(j+1)).length:0);
   function paintPill(){if(!d)return;$('xpLv').textContent=lv();const r=readyCount()>0;$('xpPill').classList.toggle('ready',r);$('homePass').classList.toggle('ready',r)}
   function pop(n){const el=document.createElement('div');el.className='xppop';el.textContent=(n>0?'+':'')+n+' XP';const r=$('xpPill').getBoundingClientRect();
     el.style.left=(r.left+r.width/2-24)+'px';el.style.top=(r.bottom+4)+'px';document.body.appendChild(el);void el.offsetWidth;el.classList.add('go');setTimeout(()=>el.remove(),1200)}
   function addXP(n,why){if(!d)load();n=Math.round(n);if(!n)return;const before=readyCount(),bl=lv();d.xp=Math.max(0,d.xp+n);save();paintPill();if(why!=='quiet')pop(n);
     if(why==='admin')toast(n>0?`⭐ An admin gave you ${n} Mango Pass XP!`:`An admin removed ${-n} Mango Pass XP`);
-    if(lv()>bl&&lv()>=MAX/STEP)toast('⭐ You finished the Mango Pass! Claim your rewards');
+    if(lv()>bl&&lv()>=cap()/STEP)toast(d.ult?'✨ You finished Mango Pass Ultra! Claim your rewards':'⭐ You finished the Mango Pass! Continue to keep going');
     else if(readyCount()>before){toast(`⭐ Mango Pass level ${lv()}! A reward is ready to claim`);try{Sound.cash()}catch(e){}}
     if(!$('v-pass').hidden)render()}
   // called from payout() for every win: game = the screen you're on, mult = how much you got back
@@ -5338,16 +5388,20 @@ const MPass=(()=>{const SEASON=1,STEP=100,MAX=5000,PRICE=500000000,KEY='casino-p
     if(r.k==='b'){boostUntil=Math.max(Date.now(),boostUntil)+r.v*60000;Store.setItem('casino-boost',String(boostUntil));tickClock();return `Money Doubler for ${r.v} minutes`}
     if(r.k==='p'){d.packs.push(r.id);return `a ${packOf(r.id).name} (open it below the bar)`}
     const it=itemById(r.id);if(it&&!shopData.owned.includes(it.id)){shopData.owned.push(it.id);saveShop();renderProfile()}return it?it.name:''}
-  function claim(track,k){const list=track==='f'?FREE:PASS,arr=track==='f'?d.cf:d.cp;
-    if(arr.includes(k)||!(track==='f'?freeOpen(k):passOpen(k))||(track==='p'&&!d.prem))return null;arr.push(k);const got=give(list[k-1]);save();return got}
-  function claimOne(track,k){const got=claim(track,k);if(got===null)return;const r=(track==='f'?FREE:PASS)[k-1];
+  const listOf=t=>t==='f'?FREE:t==='u'?ULT:PASS,arrOf=t=>t==='f'?d.cf:t==='u'?d.cu:d.cp;
+  function claim(track,k){const list=listOf(track),arr=arrOf(track);
+    if(arr.includes(k)||!(track==='f'?freeOpen(k):passOpen(k))||(track==='p'&&!d.prem)||(track==='u'&&!d.ult)||!list[k-1])return null;arr.push(k);const got=give(list[k-1]);save();return got}
+  function claimOne(track,k){const got=claim(track,k);if(got===null)return;const r=listOf(track)[k-1];
     toast(`🎁 You got ${got}!`);r.k==='i'&&itemById(r.id).rar>=3?Sound.big():Sound.cash();paintPill();render()}
-  function claimAll(){let n=0;FREE.forEach((r,j)=>{if(claim('f',j+1)!==null)n++});if(d.prem)PASS.forEach((r,j)=>{if(claim('p',j+1)!==null)n++});
+  function claimAll(){let n=0;FREE.forEach((r,j)=>{if(claim('f',j+1)!==null)n++});if(d.prem)PASS.forEach((r,j)=>{if(claim('p',j+1)!==null)n++});if(d.ult)ULT.forEach((r,j)=>{if(claim('u',j+1)!==null)n++});
     if(!n){toast(d.prem?'Nothing to claim yet. Win games to earn XP!':'Nothing to claim yet. Win games to earn XP, or unlock the Mango Pass!');return}
     toast(`🎁 Claimed ${n} reward${n>1?'s':''}!`);Sound.big();paintPill();render()}
   function buy(){if(d.prem)return;if(money<PRICE){toast(`The Mango Pass costs ${fmt(PRICE)}`);Sound.lose();return}
     Net.ask('Unlock the Mango Pass?',`For ${fmt(PRICE)} you get a reward every 100 XP, better rewards, Season 1 exclusives and the Ultra badge at the end. Rewards for XP you already have unlock right away.`,
       ()=>{if(d.prem||money<PRICE)return;setMoney(money-PRICE);d.prem=true;save();Sound.big();toast('⭐ Mango Pass unlocked! Claim your rewards');paintPill();render()},()=>{})}
+  function buyUltra(){if(d.ult)return;if(money<UPRICE){toast(`Mango Pass Ultra costs ${fmt(UPRICE)}`);Sound.lose();return}
+    Net.ask('Unlock Mango Pass Ultra?',`For ${fmt(UPRICE)} you get the Mango Pass too, plus the rainbow foil Ultra track: a reward every 100 XP up to level 100, Ultra badge frames, the ULTRA tag, foil cosmetics and Ultra Packs. Rewards for XP you already have unlock right away.`,
+      ()=>{if(d.ult||money<UPRICE)return;setMoney(money-UPRICE);d.ult=true;d.prem=true;save();Sound.big();toast('✨ Mango Pass Ultra unlocked! Claim your rewards');paintPill();render()},()=>{})}
   // what a cancelled pass takes back: the pass-exclusive items, the cash and Money Doubler minutes claimed from the pass
   function passStats(cp){const ids=PASS.filter(r=>r.k==='i').map(r=>r.id).filter(id=>itemById(id));
     return{ids,cash:PASS.reduce((t,r,j)=>t+(r.k==='c'&&cp.includes(j+1)?r.v:0),0),mins:PASS.reduce((t,r,j)=>t+(r.k==='b'&&cp.includes(j+1)?r.v:0),0)}}
@@ -5376,17 +5430,18 @@ const MPass=(()=>{const SEASON=1,STEP=100,MAX=5000,PRICE=500000000,KEY='casino-p
   function openPackInv(j){const id=d.packs[j];const pk=packOf(id);if(!pk)return;
     showPackObj({...pk,price:0,free:true,used:false,onOpen:()=>{const at=d.packs.indexOf(id);if(at>=0)d.packs.splice(at,1);save();render()}})}
   function render(){if(!d)load();const L=lv(),x=Math.min(d.xp,MAX);
-    $('psLv').textContent=L>=50?'Level 50 · MAX':`Level ${L}`;$('psXp').textContent=`${fmt(x).replace('$','')} / ${fmt(MAX).replace('$','')} XP`;$('psFill').style.width=(x/MAX*100)+'%';
-    $('psOwn').innerHTML=d.prem?'<span class="ps-owned">Mango Pass owned</span>':`<button class="btn goldbtn" id="psBuy">Unlock Mango Pass · ${short(PRICE)}</button>`;
-    if(!d.prem)$('psBuy').onclick=()=>{Sound.click();buy()};
+    const CAP=cap(),xx=Math.min(d.xp,CAP);$('psLv').textContent=L>=CAP/STEP?(d.ult?`Level ${L} · MAX`:`Level ${L} · Continue?`):`Level ${L}`;$('psXp').textContent=`${fmt(xx).replace('$','')} / ${fmt(CAP).replace('$','')} XP`;$('psFill').style.width=(xx/CAP*100)+'%';
+    $('psOwn').innerHTML=d.ult?'<span class="ps-owned foil">Mango Pass Ultra owned</span>':(d.prem?'<span class="ps-owned">Mango Pass owned</span>':`<button class="btn goldbtn" id="psBuy">Unlock Mango Pass · ${short(PRICE)}</button>`)+`<button class="btn foilbtn" id="psBuyU">Mango Pass Ultra · ${short(UPRICE)}</button>`;
+    if($('psBuy'))$('psBuy').onclick=()=>{Sound.click();buy()};if($('psBuyU'))$('psBuyU').onclick=()=>{Sound.click();buyUltra()};
     const pk=$('psPacks');pk.hidden=!d.packs.length;const kinds=[...new Set(d.packs)];pk.innerHTML=d.packs.length?`<b>Your packs:</b>`+kinds.map(id=>{const n=d.packs.filter(x=>x===id).length;return `<button class="ps-pk" data-pk="${d.packs.indexOf(id)}" title="${packOf(id).name}">${packSVG(packOf(id),0)}<span>Open</span>${n>1?`<em>×${n}</em>`:''}</button>`}).join(''):'';
-    let h='';for(let k=1;k<=MAX/STEP;k++){
-      const cell=(track,r,kk)=>{if(!r)return '<div class="rw empty"></div>';const {ic,nm,ult}=icon(r),open=track==='f'?freeOpen(kk):passOpen(kk),done=(track==='f'?d.cf:d.cp).includes(kk);
-        const ready=open&&!done&&(track==='f'||d.prem);
-        return `<button class="rw ${track==='p'?'pass':''}${ult?' ult':''}${done?' done':ready?' ready':open?'':' locked'}${track==='p'&&!d.prem?' lockp':''}" ${ready?`data-claim="${track}${kk}"`:'tabindex="-1"'} title="${nm}"><span class="ic">${ic}</span><span class="nm">${nm}</span></button>`};
+    let h='';const KM=d.ult?MAXU/STEP:MAX/STEP;for(let k=1;k<=KM;k++){
+      const cell=(track,r,kk)=>{if(!r)return '<div class="rw empty"></div>';const {ic,nm,ult}=icon(r),open=track==='f'?freeOpen(kk):passOpen(kk),done=arrOf(track).includes(kk);
+        const ready=open&&!done&&(track==='f'||(track==='u'?d.ult:d.prem));
+        return `<button class="rw ${track==='p'?'pass':track==='u'?'ultr':''}${ult?' ult':''}${done?' done':ready?' ready':open?'':' locked'}${(track==='p'&&!d.prem)||(track==='u'&&!d.ult)?' lockp':''}" ${ready?`data-claim="${track}${kk}"`:'tabindex="-1"'} title="${nm}"><span class="ic">${ic}</span><span class="nm">${nm}</span></button>`};
       const fill=Math.max(0,Math.min(1,(d.xp-(k-1)*STEP)/STEP));
-      h+=`<div class="pcol">${cell('p',PASS[k-1],k)}<div class="pmid${d.xp>=k*STEP?' hit':''}"><i style="width:calc(${fill*100}% + ${fill?8:0}px)"></i><b>${k*STEP}</b></div>${k%2===0?cell('f',FREE[k/2-1],k/2):'<div class="rw empty"></div>'}</div>`}
-    $('psTrack').innerHTML=h;
+      h+=`<div class="pcol">${cell('u',ULT[k-1],k)}${cell('p',k<=50?PASS[k-1]:null,k)}<div class="pmid${d.xp>=k*STEP?' hit':''}"><i style="width:calc(${fill*100}% + ${fill?8:0}px)"></i><b>${k*STEP}</b></div>${k%2===0&&k<=50?cell('f',FREE[k/2-1],k/2):'<div class="rw empty"></div>'}</div>`}
+    if(!d.ult)h+=`<div class="psgate"><div class="gt-t foiltxt">Continue?</div><p>${d.xp>=MAX?'You finished the Mango Pass!':'The Mango Pass ends at level 50.'} Unlock <b>Mango Pass Ultra</b> to keep going to level 100 and claim the rainbow foil Ultra track.</p><button class="btn foilbtn" id="psGate">Pay ${short(UPRICE)} to continue</button></div>`;
+    $('psTrack').innerHTML=h;if($('psGate'))$('psGate').onclick=()=>{Sound.click();buyUltra()};
     $('psHow').innerHTML=Object.keys(XP).map(g=>`<span>${NAMES[g]}<b>${Array.isArray(XP[g])?XP[g].join(' / '):XP[g]} XP</b></span>`).join('');
     paintPill()}
   $('psTrack').addEventListener('click',e=>{const b=e.target.closest('[data-claim]');if(!b)return;const t=b.dataset.claim;claimOne(t[0],+t.slice(1))});
@@ -5408,7 +5463,7 @@ function reloadState(){isaiahFix();try{MPass.load()}catch(e){}try{setTimeout(()=
 audioLabels();setMoney(money);go('lobby');tickClock();
 // music starts as soon as you join: right away if the browser allows it, otherwise on your very first tap, click or key press anywhere
 try{Sound.start()}catch(e){}
-try{$('nsPacks').innerHTML=['xmas','grads'].map(id=>packSVG(PACKS.find(p=>p.id===id))).join('')}catch(e){}
+try{$('nsPacks').innerHTML=['xmas','s1finale'].map(id=>packSVG(PACKS.find(p=>p.id===id))).join('')}catch(e){}
 ['pointerdown','touchstart','keydown'].forEach(ev=>window.addEventListener(ev,function wake(){try{Sound.start()}catch(e){}['pointerdown','touchstart','keydown'].forEach(x=>window.removeEventListener(x,wake,true))},{capture:true,passive:true}));
 if(isaiahFix())reloadState();
 // ===== INSTALL AS AN APP =====
