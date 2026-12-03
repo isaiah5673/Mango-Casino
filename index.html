@@ -2131,7 +2131,8 @@ const GIFT_MS=24*3600*1000;
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 
 // every win goes through here so the Money Doubler can double the profit
-const RL=(a,soft)=>{try{return Rig.fl(a,soft)}catch(e){return false}};   // true = the rig wants this round LOST: the game must force a losing outcome
+const RL=(a,soft)=>{try{return Rig.fl(a,soft)}catch(e){return false}};
+const RW=()=>{try{return Rig.fw()}catch(e){return false}};   // true = the rig wants this round WON (only asked right after RL())   // true = the rig wants this round LOST: the game must force a losing outcome
 let rigVetoAt=0,rigVetoStake=0;   // set when the rig cancels a win, so the on-screen message can show a loss instead
 const BOOST_CAP=75000000;   // the Money Doubler only boosts up to $75M of profit per win
 function payout(back,staked){try{if(back>staked+1e-9&&!Rig.judge(back,staked)){back=0;rigVetoAt=Date.now();rigVetoStake=staked}}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
@@ -3106,7 +3107,7 @@ const BJ=(()=>{
     $('bjBet').querySelectorAll('button').forEach(b=>b.disabled=!idle||(b.dataset.add&&money<1))}
   function deal(){if(!(phase==='bet'||phase==='done'))return;if(!take(bets.bj)){say('bjMsg','Not enough money for that bet','lose');return}
     stake=bets.bj;if(shoe.length<52)newShoe();rigFl=RL();
-    if(rigFl){dealer=[{k:'K',s:'♠',red:0},{k:'Q',s:'♥',red:1}];const a=rigPick([]),b=rigPick([a]);player=[a,b]}else{dealer=[draw(),draw()];player=[draw(),draw()]}phase='play';say('bjMsg','Hit or stand?');render();
+    if(rigFl){dealer=[{k:'K',s:'♠',red:0},{k:'Q',s:'♥',red:1}];const a=rigPick([]),b=rigPick([a]);player=[a,b]}else{dealer=[draw(),draw()];player=[draw(),draw()];if(RW()){const tn=['10','J','Q','K'],pk=()=>tn[Math.floor(rand()*4)];player=[{k:pk(),s:'♠',red:0},{k:rand()<.7?pk():'9',s:'♥',red:1}];dealer=[{k:rand()<.5?'5':'6',s:'♦',red:1},{k:pk(),s:'♣',red:0}]}}phase='play';say('bjMsg','Hit or stand?');render();
     if(bj(player)||bj(dealer))setTimeout(finish,500)}
   function hit(){if(phase!=='play')return;player.push(rigFl?rigPick(player):draw());render();const t=total(player);if(t>21)setTimeout(finish,350);else if(t===21)setTimeout(stand,350)}
   function stand(){if(phase!=='play')return;phase='dealer';render();dealerTurn()}
@@ -3433,6 +3434,7 @@ const Roulette=(()=>{
     spinning=true;showChips();say('rMsg','No more bets…');
     let idx=Math.floor(rand()*37);
     if(RL()){let bb=Infinity;const cand=[...Array(37).keys()].sort(()=>rand()-.5);for(const i of cand){let bk=0;for(const k in placed)bk+=placed[k]*wins(k,ORDER[i]);if(bk<bb){bb=bk;idx=i;if(bk===0)break}}}
+    else if(RW()){const ok=[];for(let i=0;i<37;i++){let bk=0;for(const k in placed)bk+=placed[k]*wins(k,ORDER[i]);if(bk>total)ok.push(i)}if(ok.length)idx=ok[Math.floor(rand()*ok.length)]}
     result=ORDER[idx];const seg=Math.PI*2/37;
     const w0=wheelA,w1=w0+Math.PI*2*(3+rand());const finalBall=w1+idx*seg;const b0=ballA;
     let b1=finalBall-Math.PI*2*6;while(b1>b0-Math.PI*2*5)b1-=Math.PI*2;
@@ -3803,7 +3805,7 @@ const Slots=(()=>{
   reels.forEach(r=>r.querySelector('.strip').innerHTML=icon(pick().id));
   function spin(){if(busy)return;if(!take(bets.slots)){say('sMsg','Not enough money for that bet','lose');return}
     busy=true;$('sSpin').disabled=true;const stake=bets.slots;const result=[pick(),pick(),pick()];
-    if(RL()){for(let g=0;g<300;g++){const ids=result.map(r=>r.id);if(!(ids[0]===ids[1]&&ids[1]===ids[2])&&!ids.includes('mango'))break;result[0]=pick();result[1]=pick();result[2]=pick()}}
+    if(RL()){for(let g=0;g<300;g++){const ids=result.map(r=>r.id);if(!(ids[0]===ids[1]&&ids[1]===ids[2])&&!ids.includes('mango'))break;result[0]=pick();result[1]=pick();result[2]=pick()}}else if(RW()){const sy=pick();result[0]=sy;result[1]=sy;result[2]=sy}
     reels.forEach(r=>r.classList.remove('win'));say('sMsg','Spinning…');
     const size=reels[0].clientHeight;let done=0;
     reels.forEach((r,i)=>{const strip=r.querySelector('.strip');const n=14+i*7;
@@ -3839,7 +3841,7 @@ const Plinko=(()=>{
       g.fillStyle='#1c1206';g.font='800 12px Inter';g.textAlign='center';g.fillText(MULT[i]+'×',x,slotY+up+20)}
     for(const b of balls){g.beginPath();g.arc(b.x,b.y,8,0,7);g.fillStyle='#f6a21a';g.fill();g.strokeStyle='#fff3c4';g.lineWidth=2;g.stroke()}}
   function drop(){if(!take(bets.plinko)){say('plMsg','Not enough money for that bet','lose');return}
-    let path=[],pos=0;if(RL()){pos=5+Math.floor(rand()*3);path=Array.from({length:ROWS},(_,i)=>i<pos);for(let i=path.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[path[i],path[j]]=[path[j],path[i]]}}
+    let path=[],pos=0;const _L=RL(),_W=!_L&&RW();if(_L||_W){pos=_L?5+Math.floor(rand()*3):(()=>{const c=MULT.map((m,i)=>m>1?i:-1).filter(i=>i>=0);return c.length?c[Math.floor(rand()*c.length)]:Math.floor(ROWS/2)})();path=Array.from({length:ROWS},(_,i)=>i<pos);for(let i=path.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[path[i],path[j]]=[path[j],path[i]]}}
     else for(let r=0;r<ROWS;r++){const right=rand()<0.5;path.push(right);if(right)pos++}
     balls.push({path,pos,stake:bets.plinko,step:-1,t:0,x:W/2,y:TOP-30,fx:W/2,fy:TOP-30,tx:W/2,ty:pegY(0)-12,col:0});
     if(!running){running=true;requestAnimationFrame(loop)}}
@@ -4144,7 +4146,8 @@ const Crash=(()=>{
   function controls(){const cool=Date.now()<coolUntil;$('caGo').disabled=state==='flying'||cool;$('caGo').textContent=cool?'Wait…':'Bet';$('caCash').disabled=!(state==='flying'&&!cashed);
     $('caCash').textContent='Cash out';$('caBet').querySelectorAll('button,input').forEach(b=>b.disabled=state==='flying')}
   function go(){if(state==='flying'||Date.now()<coolUntil)return;if(!take(bets.crash)){say('caMsg','Not enough money for that bet','lose');return}
-    RoundGuard.tick();stake=bets.crash;cashed=false;cashAt=0;parts=[];const u=rand();crashAt=RL()?1:Math.max(1,Math.floor(EDGE/(1-u)*100)/100);m=1;state='flying';t0=performance.now();
+    RoundGuard.tick();stake=bets.crash;cashed=false;cashAt=0;parts=[];const u=rand(),au=parseFloat($('caAuto').value),hasAuto=isFinite(au)&&au>=1.01,rl=RL(),rw=!rl&&RW();
+    crashAt=rl?Math.max(1,Math.round((hasAuto?1+rand()*(au-1.01):1+0.45*Math.pow(rand(),1.5))*100)/100):rw?Math.round((hasAuto?au+0.01+rand()*Math.max(1,au*0.8):2+Math.pow(rand(),2)*10)*100)/100:Math.max(1,Math.floor(EDGE/(1-u)*100)/100);m=1;state='flying';t0=performance.now();
     say('caMsg','Liftoff! Cash out before it crashes!');Sound.click();controls();let last=0;
     (function frame(now){const el=now-t0;m=Math.min(growth(el),crashAt);moveStars(2+Math.min(14,m*1.5));
       const auto=parseFloat($('caAuto').value);if(!cashed&&isFinite(auto)&&auto>=1.01&&m>=auto)cash(auto);
@@ -4167,7 +4170,7 @@ const Dice=(()=>{
     $('dBar').style.background=`linear-gradient(90deg,#e05252 0 ${t}%,#3cbf78 ${t}% 100%)`}
   $('dTarget').addEventListener('input',preview);
   $('dRoll').addEventListener('click',()=>{if(busy)return;if(!take(bets.dice)){say('dMsg','Not enough money for that bet','lose');return}
-    busy=true;$('dRoll').disabled=true;const stake=bets.dice,t=tgt(),p=pays(),roll=RL()?Math.floor(rand()*(t*100+1))/100:Math.floor(rand()*10000)/100;let k=0;
+    busy=true;$('dRoll').disabled=true;const stake=bets.dice,t=tgt(),p=pays(),roll=(()=>{if(RL())return Math.floor(rand()*(t*100+1))/100;if(RW()){const lo=Math.round(t*100)+1;if(lo<=9999)return(lo+Math.floor(rand()*(9999-lo+1)))/100}return Math.floor(rand()*10000)/100})();let k=0;
     const spin=setInterval(()=>{$('dNum').textContent=(rand()*100).toFixed(2);Sound.tick();if(++k>10){clearInterval(spin);fin()}},55);
     function fin(){busy=false;$('dRoll').disabled=false;$('dNum').textContent=roll.toFixed(2);$('dMark').style.left=roll+'%';$('dMark').textContent=roll.toFixed(2);
       if(roll>t){const w=stake*p;payout(w,stake);$('dNum').style.color='#9cf0b6';say('dMsg',`${roll.toFixed(2)} is over ${t}! +${fmt(w-stake)}`,'win');Sound.win()}
@@ -4375,7 +4378,7 @@ const Coin=(()=>{
   let busy=false,turns=0;
   const WIN=0.42,PAY=1.9,COOL=2500;   // 42% to win, pays 1.9× = about 20% house edge (it was a fair-looking 50% / 1.98×)
   function flip(pick){if(busy)return;if(!take(bets.coin)){say('cMsg','Not enough money for that bet','lose');return}
-    RoundGuard.tick();busy=true;$('cHeads').disabled=$('cTails').disabled=true;const stake=bets.coin,side=RL()?(pick==='heads'?'tails':'heads'):rand()<WIN?pick:(pick==='heads'?'tails':'heads');
+    RoundGuard.tick();busy=true;$('cHeads').disabled=$('cTails').disabled=true;const stake=bets.coin,side=RL()?(pick==='heads'?'tails':'heads'):RW()?pick:rand()<WIN?pick:(pick==='heads'?'tails':'heads');
     turns+=5;const deg=turns*360+(side==='tails'?180:0);$('coin').style.transform=`rotateY(${deg}deg)`;Sound.cash();say('cMsg','Flipping…');
     setTimeout(()=>{setTimeout(()=>{busy=false;$('cHeads').disabled=$('cTails').disabled=false},COOL);
       if(side===pick){const w=stake*PAY;payout(w,stake);say('cMsg',`${side==='heads'?'Heads':'Tails'}! +${fmt(w-stake)}`,'win');Sound.win()}
@@ -4402,7 +4405,7 @@ const WheelF=(()=>{
   $('wfPicks').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;pick=b.dataset.k;spin()});
   function spin(){if(!take(bets.wheel)){say('wfMsg','Not enough money for that bet','lose');return}
     busy=true;$('wfPicks').querySelectorAll('button').forEach(b=>b.disabled=true);const stake=bets.wheel;
-    let idx=Math.floor(rand()*seg.length);const a=Math.PI*2/seg.length;if(RL()){for(let g=0;g<200&&seg[idx].k===pick;g++)idx=Math.floor(rand()*seg.length)}
+    let idx=Math.floor(rand()*seg.length);const a=Math.PI*2/seg.length;if(RL()){for(let g=0;g<200&&seg[idx].k===pick;g++)idx=Math.floor(rand()*seg.length)}else if(RW()){const ids=seg.map((x,i)=>x.k===pick?i:-1).filter(i=>i>=0);if(ids.length)idx=ids[Math.floor(rand()*ids.length)]}
     let target=-idx*a;while(target<angle+Math.PI*2*4)target+=Math.PI*2;
     const a0=angle,T=4200,t0=performance.now();let lastSeg=-1;say('wfMsg',`Spinning… you bet on ${pick}`);
     (function frame(now){const p=Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,3);angle=a0+(target-a0)*e;
@@ -4486,7 +4489,10 @@ const Limbo=(()=>{
   $('lTarget').addEventListener('change',()=>{$('lTarget').value=target().toFixed(2);limboPreview()});
   function play(){if(busy)return;const t=target();if(!take(bets.limbo)){say('lMsg','Not enough money for that bet','lose');return}
     busy=true;$('lGo').disabled=true;const stake=bets.limbo;
-    const u=rand();const roll=RL()?1:rand()<0.04?1:Math.max(1,Math.floor(0.99/(1-u)*100)/100);// fair roll, plus an extra 4% chance of an instant 1.00×
+    const u=rand();let roll;const rl=RL(),rw=!rl&&RW();
+    if(rl){roll=rand()<.5?1+rand()*(t-1):0.99/(1-rand()*Math.max(0,1-0.99/t));roll=Math.max(1,Math.min(Math.floor(roll*100)/100,Math.round((t-0.01)*100)/100))}   // rigged loss: anywhere below your target, not always 1.0x
+    else if(rw){roll=Math.min(1000,Math.max(t,Math.floor(t/Math.max(rand(),.001)*100)/100))}   // rigged win: at or above your target
+    else roll=rand()<0.04?1:Math.max(1,Math.floor(0.99/(1-u)*100)/100);// fair roll, plus an extra 4% chance of an instant 1.00×
     const shown=Math.min(roll,Math.max(t*1.2,2));const t0=performance.now(),D=900;let lastF=0;
     $('lNum').style.color='';
     (function frame(now){const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);const v=1+(shown-1)*e;
@@ -5322,13 +5328,17 @@ const Rig=(()=>{const ID='mango_accounts/-rig-';let cfg={on:false,def:null,playe
   function target(){if(!cfg.on)return null;let own=null;for(const n of names())if(cfg.players[n]){own=cfg.players[n];break}const q=own||cfg.def;if(!q||!q.on)return null;return q}
   function sync(q){const sig=q?q.win+'/'+q.lose:'';if(stat.sig!==sig){stat={sig,bets:0,nat:0,kept:0}}}
   // trust = the current round was already steered by its game (fl() was called), so payout() must not veto it a second time
-  let trust=false,lastFl=false;
+  let trust=false,lastFl=false,lastW=false;
   function noteBet(){trust=false;const q=target();sync(q);if(!q)return;stat.bets++;saveStat()}
   // fl(again): true = this round must be LOST inside the game (game forces the outcome). again=true re-uses the last decision (2nd bet in the same round)
-  function fl(again,soft){const q=target();sync(q);if(!q){trust=false;lastFl=false;return false}
+  function fl(again,soft){const q=target();sync(q);if(!q){trust=false;lastFl=false;lastW=false;return false}
     trust=!soft;if(again===true)return lastFl;
     if(stat.bets>0)stat.bets--;                              // this round is steered by the game, so keep it out of the fallback stats
-    const t=q.win/(q.win+q.lose);lastFl=Math.random()>=t;saveStat();return lastFl}
+    const t=q.win/(q.win+q.lose);
+    // below about 50% the rig forces losses; above it (an "anti rig") it forces wins instead, so a 100/1 player really does win nearly every round
+    if(t>0.5){lastFl=false;lastW=Math.random()<(t-0.5)/0.5}else{lastW=false;lastFl=Math.random()>=t}
+    saveStat();return lastFl}
+  function fw(){return lastW}
   function judge(back,staked){const q=target();sync(q);if(!q||trust)return true;const t=q.win/(q.win+q.lose);if(t>=1)return true;
     stat.nat++;const bets=Math.max(stat.bets,stat.nat);
     const pNat=(stat.nat+4.5)/(bets+10);                      // natural win rate so far (smoothed, starts near 45%)
@@ -5342,7 +5352,7 @@ const Rig=(()=>{const ID='mango_accounts/-rig-';let cfg={on:false,def:null,playe
   setTimeout(()=>{last=Date.now();load()},2500);setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
   const slot=u=>u?cfg.players[u]:cfg.def;
-  return{load,save,keep,judge,noteBet,fl,refresh,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},
+  return{load,save,keep,judge,noteBet,fl,fw,refresh,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},
     set(user,w,l){const q={win:w,lose:l,on:true};if(user)cfg.players[user]=q;else cfg.def=q},
     flip(user){const q=slot(user);if(q)q.on=!q.on;return q},
     clear(user){if(user)delete cfg.players[user];else cfg.def=null}}})();
