@@ -917,10 +917,10 @@ body.calm .rw.ready{animation:none}
       <button class="btn red" id="devRig" aria-pressed="false" style="grid-column:1/-1">Increase rig: Off</button>
     </div>
     <div class="devgive"><b>Increase rig</b>
-      <div class="devrow two" style="grid-template-columns:1fr"><input id="devRigUser" class="devin" placeholder="Player name, or type all for everyone" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="16" aria-label="Player name to rig, or all for every player"></div>
+      <div class="devrow two" style="grid-template-columns:1fr"><input id="devRigUser" class="devin" placeholder="Username (what they log in with), or all" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="24" aria-label="Player name to rig, or all for every player"></div>
       <div class="devrow two"><input id="devRigWin" class="devin" placeholder="Win (e.g. 1)" inputmode="decimal" autocomplete="off" aria-label="Win share"><input id="devRigLose" class="devin" placeholder="Lose (e.g. 3)" inputmode="decimal" autocomplete="off" aria-label="Lose share"></div>
       <div class="devbtns"><button class="btn green" id="devRigSave">Rig this player</button></div>
-      <div class="small" id="devRigMsg" aria-live="polite">Win / Lose work like odds: 1 / 3 means a win only pays out 1 time in 4 (25%). A player with their own entry ignores the "all" entry. The main toggle above must be On.</div>
+      <div class="small" id="devRigMsg" aria-live="polite">Win / Lose work like odds: 1 / 3 means a win only pays out 1 time in 4 (25%). Use the username they log in with (a display name works too). A player with their own entry ignores the "all" entry. Saving an entry turns the main toggle On.</div>
       <div id="devRigList" aria-live="polite"></div>
     </div>
     <div class="devgive"><b>Send or take money from a player</b>
@@ -1983,6 +1983,7 @@ function renderProfile(){
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
 function take(v){
   try{Rig.refresh()}catch(e){}
+  if(v>0&&v<=money+1e-9){try{Rig.noteBet()}catch(e){}}
   if(money<1){setMoney(1000);toast('Out of money? The house gives you $1.000 to keep playing!');Sound.cash()}
   if(v<=0||v>money+1e-9)return false;profile.bets++;saveProfile();setMoney(money-v);return true}
 
@@ -2102,8 +2103,9 @@ const GIFT_MS=24*3600*1000;
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 
 // every win goes through here so the Money Doubler can double the profit
+let rigVetoAt=0,rigVetoStake=0;   // set when the rig cancels a win, so the on-screen message can show a loss instead
 const BOOST_CAP=75000000;   // the Money Doubler only boosts up to $75M of profit per win
-function payout(back,staked){try{const k=Rig.keep();if(k<1&&back>staked+1e-9&&Math.random()>k)back=0}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
+function payout(back,staked){try{if(back>staked+1e-9&&!Rig.judge(back,staked)){back=0;rigVetoAt=Date.now();rigVetoStake=staked}}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
   let extra=0;const m=boostMult();if(m>1&&back>staked+1e-9)extra=Math.min(back-staked,BOOST_CAP)*(m-1);setMoney(money+back+extra);
   try{if(back>staked+1e-9&&staked>=100)MPass.win(curView,back/staked)}catch(e){}
   if(extra>0){toast(`${m===3?'MEGA TRIPLER':'Money Doubler'}! +${fmt(extra)} extra`);flashBoost()}return extra}
@@ -3009,9 +3011,11 @@ const Dev=(()=>{let open=false;try{open=sessionStorage.getItem('mc-dev')==='1'}c
   $('devRigSave').addEventListener('click',async()=>{const raw=$('devRigUser').value.trim(),u=rigName(raw),w=parseFloat(String($('devRigWin').value).replace(',','.')),l=parseFloat(String($('devRigLose').value).replace(',','.')),M=$('devRigMsg');
     if(!raw){M.textContent='Type a player name, or all for everyone';return}
     if(!(w>=0)||!(l>=0)||w+l<=0){M.textContent='Type a Win and a Lose number, like 1 and 3';return}
-    $('devRigSave').disabled=true;await Rig.load();Rig.set(u,w,l);await rigSave(`${u||'All players'}: ${w} / ${l} is On${Rig.on?'.':'. Turn the main Increase rig toggle On to use it.'}`);$('devRigSave').disabled=false});
+    $('devRigSave').disabled=true;await Rig.load();Rig.set(u,w,l);Rig.on=true;
+    let warn='';if(u){try{const db=await Auth.getDB(),sn=db&&await db.doc('mango_accounts/'+u).get();if(sn&&!sn.exists)warn=' No account with that username was found, so it only works if it matches their display name exactly.'}catch(e){}}
+    await rigSave(`${u||'All players'}: ${w} / ${l} is On.${warn}`);$('devRigSave').disabled=false});
   $('devRigList').addEventListener('click',async e=>{const b=e.target.closest('button[data-act]');if(!b)return;const u=b.dataset.u||'';b.disabled=true;await Rig.load();
-    if(b.dataset.act==='flip'){const q=Rig.flip(u);await rigSave(q?`${u||'All players'} rig is ${q.on?'On':'Off'}.`:'That entry is gone.')}else{Rig.clear(u);await rigSave(`Removed ${u||'the all players entry'}.`)}});
+    if(b.dataset.act==='flip'){const q=Rig.flip(u);if(q&&q.on)Rig.on=true;await rigSave(q?`${u||'All players'} rig is ${q.on?'On':'Off'}.`:'That entry is gone.')}else{Rig.clear(u);await rigSave(`Removed ${u||'the all players entry'}.`)}});
   $('devBan').addEventListener('click',banDo(true));$('devUnban').addEventListener('click',banDo(false));
   const TOG={devAll:'Unlock all goodies',devGift:'Gift always ready',devTri:'Mega Tripler',devZero:'Money to $0'};
   const togLbl=()=>Object.entries(TOG).forEach(([k,n])=>{const on=k==='devZero'?typeof profile.devZeroSaved==='number':!!profile[k],b=$(k);
@@ -3034,7 +3038,7 @@ $('clearYes').addEventListener('click',()=>{try{['casino-money','casino-profile'
 const audioLabels=()=>{};
 $('muteBtn').addEventListener('click',()=>{$('home').hidden=true;Sound.click();Sound.start();go('settings')});
 $('homeSet').addEventListener('click',()=>{$('home').hidden=true;Sound.click();Sound.start();go('settings')});
-const say=(el,t,c='')=>{$(el).innerHTML=`<span class="${c}">${t}</span>`};
+const say=(el,t,c='')=>{if(c==='win'&&rigVetoAt&&Date.now()-rigVetoAt<1500){t=`You lost −${fmt(rigVetoStake)}`;c='lose';rigVetoAt=0;try{Sound.lose()}catch(e){}}$(el).innerHTML=`<span class="${c}">${t}</span>`};
 
 // ---------- cards (Blackjack + Hi-Lo) ----------
 const SUITS=[['♠',0],['♥',1],['♦',1],['♣',0]],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
@@ -5252,13 +5256,27 @@ const Rig=(()=>{const ID='mango_accounts/-rig-';let cfg={on:false,def:null,playe
   async function save(){const db=await Auth.getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');
     await db.doc(ID).set({hash:'rig',salt:'rig',money:0,rig:true,on:cfg.on,def:cfg.def||null,players:cfg.players,t:Date.now()})}
   // chance (0–1) that a win is paid out for the player on this device
-  function keep(){if(!cfg.on)return 1;const u=Auth.user,own=u&&cfg.players[String(u).toLowerCase()],q=own||cfg.def;if(!q||!q.on)return 1;return q.win/(q.win+q.lose)}
+  function names(){const u=Auth.user,out=[];if(u)out.push(u);try{if(u&&accounts[u]&&accounts[u].name)out.push(accounts[u].name);if(profile&&profile.name)out.push(profile.name)}catch(e){}return out.map(x=>String(x).trim().toLowerCase()).filter(Boolean)}
+  // ---- win-rate controller: the REAL win rate is steered to win/(win+lose), not just a fraction of natural wins ----
+  const SK='casino-rigstat';let stat={sig:'',bets:0,nat:0,kept:0};try{const x=JSON.parse(Store.getItem(SK)||'null');if(x&&typeof x==='object')stat={sig:String(x.sig||''),bets:+x.bets||0,nat:+x.nat||0,kept:+x.kept||0}}catch(e){}
+  const saveStat=()=>{try{Store.setItem(SK,JSON.stringify(stat))}catch(e){}};
+  function target(){if(!cfg.on)return null;let own=null;for(const n of names())if(cfg.players[n]){own=cfg.players[n];break}const q=own||cfg.def;if(!q||!q.on)return null;return q}
+  function sync(q){const sig=q?q.win+'/'+q.lose:'';if(stat.sig!==sig){stat={sig,bets:0,nat:0,kept:0}}}
+  function noteBet(){const q=target();sync(q);if(!q)return;stat.bets++;saveStat()}
+  function judge(back,staked){const q=target();sync(q);if(!q)return true;const t=q.win/(q.win+q.lose);if(t>=1)return true;
+    stat.nat++;const bets=Math.max(stat.bets,stat.nat);
+    const pNat=(stat.nat+4.5)/(bets+10);                      // natural win rate so far (smoothed, starts near 45%)
+    let ok=Math.random()<Math.min(1,t/pNat);                   // keep chance so kept wins / bets ~ target
+    if(ok&&(stat.kept+1)>t*bets+1.5)ok=false;                  // never run far ahead of the target
+    if(!ok&&bets>=6&&stat.kept<t*bets-1.5)ok=true;             // never fall far behind it either
+    if(ok)stat.kept++;saveStat();return ok}
+  function keep(){if(!cfg.on)return 1;let own=null;for(const n of names())if(cfg.players[n]){own=cfg.players[n];break}const q=own||cfg.def;if(!q||!q.on)return 1;return q.win/(q.win+q.lose)}
   // players re-check the settings when they place a bet (at most every 3 s), when they come back to the tab, and every 20 s
   let last=0;const refresh=()=>{if(dbLimited()||Date.now()-last<3000)return;last=Date.now();load()};
   setTimeout(()=>{last=Date.now();load()},2500);setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
   const slot=u=>u?cfg.players[u]:cfg.def;
-  return{load,save,keep,refresh,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},
+  return{load,save,keep,judge,noteBet,refresh,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},
     set(user,w,l){const q={win:w,lose:l,on:true};if(user)cfg.players[user]=q;else cfg.def=q},
     flip(user){const q=slot(user);if(q)q.on=!q.on;return q},
     clear(user){if(user)delete cfg.players[user];else cfg.def=null}}})();
