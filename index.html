@@ -2103,6 +2103,7 @@ const GIFT_MS=24*3600*1000;
 const clock=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 
 // every win goes through here so the Money Doubler can double the profit
+const RL=(a,soft)=>{try{return Rig.fl(a,soft)}catch(e){return false}};   // true = the rig wants this round LOST: the game must force a losing outcome
 let rigVetoAt=0,rigVetoStake=0;   // set when the rig cancels a win, so the on-screen message can show a loss instead
 const BOOST_CAP=75000000;   // the Money Doubler only boosts up to $75M of profit per win
 function payout(back,staked){try{if(back>staked+1e-9&&!Rig.judge(back,staked)){back=0;rigVetoAt=Date.now();rigVetoStake=staked}}catch(e){}   // admin 'Increase rig': a win is kept with chance win/(win+lose)
@@ -3049,13 +3050,15 @@ function cardHTML(c,i=0,hidden=false,big=false){const d=`style="animation-delay:
 
 // ================= BLACKJACK =================
 const BJ=(()=>{
-  let shoe=[],dealer=[],player=[],phase='bet',stake=0;
+  let shoe=[],dealer=[],player=[],phase='bet',stake=0,rigFl=false;
   function newShoe(){shoe=[];for(let d=0;d<6;d++)for(const [s,r] of SUITS)for(const k of RANKS)shoe.push({k,s,red:r});
     for(let i=shoe.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shoe[i],shoe[j]]=[shoe[j],shoe[i]]}}
   const draw=()=>{if(shoe.length<52)newShoe();Sound.card();return shoe.pop()};
   const val=k=>k==='A'?11:['J','Q','K'].includes(k)?10:+k;
   function total(h){let t=0,a=0;for(const c of h){t+=val(c.k);if(c.k==='A')a++}while(t>21&&a){t-=10;a--}return t}
   const bj=h=>h.length===2&&total(h)===21;
+  // rigged round: the player only ever gets cards that bust him or keep him at 19 or less, and the dealer starts on 20
+  const rigPick=h=>{let n=0;for(let i=shoe.length-1;i>=0&&n<400;i--,n++){const t=total([...h,shoe[i]]);if(t>21||t<=19){const c=shoe.splice(i,1)[0];Sound.card();return c}}return draw()};
   function render(){const hide=phase==='play';
     $('bjDealer').innerHTML=dealer.map((c,i)=>cardHTML(c,i,hide&&i===1)).join('');$('bjPlayer').innerHTML=player.map((c,i)=>cardHTML(c,i)).join('');
     $('bjD').textContent=dealer.length?(hide?val(dealer[0].k):total(dealer)):'–';$('bjP').textContent=player.length?total(player):'–';
@@ -3064,11 +3067,12 @@ const BJ=(()=>{
     $('bjDouble').disabled=phase!=='play'||player.length!==2||money<stake;
     $('bjBet').querySelectorAll('button').forEach(b=>b.disabled=!idle||(b.dataset.add&&money<1))}
   function deal(){if(!(phase==='bet'||phase==='done'))return;if(!take(bets.bj)){say('bjMsg','Not enough money for that bet','lose');return}
-    stake=bets.bj;if(shoe.length<52)newShoe();dealer=[draw(),draw()];player=[draw(),draw()];phase='play';say('bjMsg','Hit or stand?');render();
+    stake=bets.bj;if(shoe.length<52)newShoe();rigFl=RL();
+    if(rigFl){dealer=[{k:'K',s:'♠',red:0},{k:'Q',s:'♥',red:1}];const a=rigPick([]),b=rigPick([a]);player=[a,b]}else{dealer=[draw(),draw()];player=[draw(),draw()]}phase='play';say('bjMsg','Hit or stand?');render();
     if(bj(player)||bj(dealer))setTimeout(finish,500)}
-  function hit(){if(phase!=='play')return;player.push(draw());render();const t=total(player);if(t>21)setTimeout(finish,350);else if(t===21)setTimeout(stand,350)}
+  function hit(){if(phase!=='play')return;player.push(rigFl?rigPick(player):draw());render();const t=total(player);if(t>21)setTimeout(finish,350);else if(t===21)setTimeout(stand,350)}
   function stand(){if(phase!=='play')return;phase='dealer';render();dealerTurn()}
-  function dbl(){if(phase!=='play'||player.length!==2||!take(stake))return;stake*=2;player.push(draw());render();setTimeout(total(player)>21?finish:stand,400)}
+  function dbl(){if(phase!=='play'||player.length!==2||!take(stake))return;stake*=2;player.push(rigFl?rigPick(player):draw());render();setTimeout(total(player)>21?finish:stand,400)}
   function dealerTurn(){if(total(player)<=21&&total(dealer)<17)setTimeout(()=>{dealer.push(draw());render();dealerTurn()},550);else setTimeout(finish,350)}
   function finish(){phase='done';const p=total(player),d=total(dealer);let back=0,t,c;
     if(bj(player)&&!bj(dealer)){back=stake*2.5;t=`Blackjack! +${fmt(stake*1.5)}`;c='win'}
@@ -3389,7 +3393,9 @@ const Roulette=(()=>{
     const br=R*ballR;g.beginPath();g.arc(c+Math.cos(ballA-Math.PI/2)*br,c+Math.sin(ballA-Math.PI/2)*br,11,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#999';g.stroke()}
   function spin(){if(spinning)return;let total=0;for(const k in placed)total+=placed[k];if(!total)return;
     spinning=true;showChips();say('rMsg','No more bets…');
-    const idx=Math.floor(rand()*37);result=ORDER[idx];const seg=Math.PI*2/37;
+    let idx=Math.floor(rand()*37);
+    if(RL()){let bb=Infinity;const cand=[...Array(37).keys()].sort(()=>rand()-.5);for(const i of cand){let bk=0;for(const k in placed)bk+=placed[k]*wins(k,ORDER[i]);if(bk<bb){bb=bk;idx=i;if(bk===0)break}}}
+    result=ORDER[idx];const seg=Math.PI*2/37;
     const w0=wheelA,w1=w0+Math.PI*2*(3+rand());const finalBall=w1+idx*seg;const b0=ballA;
     let b1=finalBall-Math.PI*2*6;while(b1>b0-Math.PI*2*5)b1-=Math.PI*2;
     const T=5200,t0=performance.now();let lastTick=0;
@@ -3759,6 +3765,7 @@ const Slots=(()=>{
   reels.forEach(r=>r.querySelector('.strip').innerHTML=icon(pick().id));
   function spin(){if(busy)return;if(!take(bets.slots)){say('sMsg','Not enough money for that bet','lose');return}
     busy=true;$('sSpin').disabled=true;const stake=bets.slots;const result=[pick(),pick(),pick()];
+    if(RL()){for(let g=0;g<300;g++){const ids=result.map(r=>r.id);if(!(ids[0]===ids[1]&&ids[1]===ids[2])&&!ids.includes('mango'))break;result[0]=pick();result[1]=pick();result[2]=pick()}}
     reels.forEach(r=>r.classList.remove('win'));say('sMsg','Spinning…');
     const size=reels[0].clientHeight;let done=0;
     reels.forEach((r,i)=>{const strip=r.querySelector('.strip');const n=14+i*7;
@@ -3794,7 +3801,8 @@ const Plinko=(()=>{
       g.fillStyle='#1c1206';g.font='800 12px Inter';g.textAlign='center';g.fillText(MULT[i]+'×',x,slotY+up+20)}
     for(const b of balls){g.beginPath();g.arc(b.x,b.y,8,0,7);g.fillStyle='#f6a21a';g.fill();g.strokeStyle='#fff3c4';g.lineWidth=2;g.stroke()}}
   function drop(){if(!take(bets.plinko)){say('plMsg','Not enough money for that bet','lose');return}
-    const path=[];let pos=0;for(let r=0;r<ROWS;r++){const right=rand()<0.5;path.push(right);if(right)pos++}
+    let path=[],pos=0;if(RL()){pos=5+Math.floor(rand()*3);path=Array.from({length:ROWS},(_,i)=>i<pos);for(let i=path.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[path[i],path[j]]=[path[j],path[i]]}}
+    else for(let r=0;r<ROWS;r++){const right=rand()<0.5;path.push(right);if(right)pos++}
     balls.push({path,pos,stake:bets.plinko,step:-1,t:0,x:W/2,y:TOP-30,fx:W/2,fy:TOP-30,tx:W/2,ty:pegY(0)-12,col:0});
     if(!running){running=true;requestAnimationFrame(loop)}}
   function loop(){const now=performance.now();
@@ -3817,7 +3825,7 @@ const Plinko=(()=>{
 
 // ================= MINES =================
 const Mines=(()=>{
-  let mines=new Set(),open=new Set(),active=false,stake=0,count=3;
+  let mines=new Set(),open=new Set(),active=false,stake=0,count=3,rigFl=false;
   $('mCount').innerHTML=Array.from({length:24},(_,i)=>`<option value="${i+1}"${i+1===3?' selected':''}>${i+1}</option>`).join('');
   const multFor=k=>{let m=0.99;for(let i=0;i<k;i++)m*=(25-i)/(25-count-i);return m};
   function render(reveal=false){
@@ -3831,9 +3839,11 @@ const Mines=(()=>{
     $('mCash').textContent=active&&safe?`Cash out ${fmt(stake*multFor(safe))}`:'Cash out';
     $('mBet').querySelectorAll('button').forEach(b=>b.disabled=active)}
   function start(){if(active)return;count=+$('mCount').value;if(!take(bets.mines)){say('mMsg','Not enough money for that bet','lose');return}
-    stake=bets.mines;mines=new Set();while(mines.size<count)mines.add(Math.floor(rand()*25));open=new Set();active=true;Sound.cash();
+    stake=bets.mines;mines=new Set();while(mines.size<count)mines.add(Math.floor(rand()*25));rigFl=RL();open=new Set();active=true;Sound.cash();
     say('mMsg','Pick a tile');render()}
-  $('mGrid').addEventListener('click',e=>{const b=e.target.closest('.tilem');if(!b||!active)return;const i=+b.dataset.i;if(open.has(i))return;open.add(i);
+  $('mGrid').addEventListener('click',e=>{const b=e.target.closest('.tilem');if(!b||!active)return;const i=+b.dataset.i;if(open.has(i))return;
+    if(rigFl&&open.size===0&&!mines.has(i)){const arr=[...mines];mines.delete(arr[Math.floor(rand()*arr.length)]);mines.add(i)}   // rigged: the first tile is a mine
+    open.add(i);
     if(mines.has(i)){active=false;say('mMsg',`Boom! −${fmt(stake)}`,'lose');Sound.lose();render(true);return}
     const safe=[...open].filter(x=>!mines.has(x)).length;Sound.push();
     if(safe===25-count){cash();return}
@@ -3850,7 +3860,7 @@ const Mines=(()=>{
 // ================= VIDEO POKER (Jacks or Better) =================
 const VPoker=(()=>{
   const PAY=[['Royal flush',800],['Straight flush',50],['Four of a kind',25],['Full house',9],['Flush',6],['Straight',4],['Three of a kind',3],['Two pair',2],['Jacks or better',1]];
-  let deck=[],hand=[],held=[false,false,false,false,false],phase='bet',stake=0;
+  let deck=[],hand=[],held=[false,false,false,false,false],phase='bet',stake=0,rigFl=false;
   const rv=c=>c.k==='A'?14:c.k==='K'?13:c.k==='Q'?12:c.k==='J'?11:+c.k;
   function newDeck(){deck=[];for(const [s,r] of SUITS)for(const k of RANKS)deck.push({k,s,red:r});for(let i=deck.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
   function evaluate(h){const v=h.map(rv).sort((a,b)=>a-b),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);const groups=Object.values(cnt).sort((a,b)=>b-a);
@@ -3866,9 +3876,9 @@ const VPoker=(()=>{
   $('vpHand').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||phase!=='draw')return;const i=+b.dataset.i;held[i]=!held[i];Sound.click();render()});
   $('vpDeal').addEventListener('click',()=>{
     if(phase!=='draw'){if(!take(bets.vpoker)){say('vpMsg','Not enough money for that bet','lose');return}
-      stake=bets.vpoker;newDeck();hand=[0,1,2,3,4].map(()=>deck.pop());held=[false,false,false,false,false];phase='draw';Sound.card();
+      stake=bets.vpoker;rigFl=RL();newDeck();hand=[0,1,2,3,4].map(()=>deck.pop());if(rigFl){for(let g=0;g<300&&evaluate(hand)>=0;g++){newDeck();hand=[0,1,2,3,4].map(()=>deck.pop())}}held=[false,false,false,false,false];phase='draw';Sound.card();
       const e=evaluate(hand);say('vpMsg',e>=0?`You have ${PAY[e][0]}. Hold cards, then Draw`:'Hold the cards you want, then Draw');render(e);return}
-    hand=hand.map((c,i)=>held[i]?c:deck.pop());Sound.card();phase='bet';const e=evaluate(hand);held=[false,false,false,false,false];
+    {const old=hand;let nh=old.map((c,i)=>held[i]?c:deck.pop());if(rigFl){for(let g=0;g<400&&evaluate(nh)>=0;g++){const rest=deck.slice();for(let i=rest.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]]}nh=old.map((c,i)=>held[i]?c:rest[i])}}hand=nh}Sound.card();phase='bet';const e=evaluate(hand);held=[false,false,false,false,false];
     if(e>=0){const w=stake*PAY[e][1];payout(w,stake);say('vpMsg',`${PAY[e][0]}! ${w>stake?'+'+fmt(w-stake):'Bet back'}`,w>stake?'win':'push');e<=3?Sound.big():w>stake?Sound.win():Sound.push()}
     else{say('vpMsg',`No win. −${fmt(stake)}`,'lose');Sound.lose()}render(e)});
   betBox($('vpBet'),'vpoker');render();return{};
@@ -3879,7 +3889,7 @@ const Poker=(()=>{
   const NAMES=['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush','Royal flush'];
   const ANTE=[['Royal flush',100],['Straight flush',20],['Four of a kind',10],['Full house',3],['Flush',2],['Straight or less',0.5]];
   const rv=c=>c.k==='A'?14:c.k==='K'?13:c.k==='Q'?12:c.k==='J'?11:+c.k;
-  let deck=[],P=[],D=[],B=[],phase='bet',ante=0,busy=false;
+  let deck=[],P=[],D=[],B=[],phase='bet',ante=0,busy=false,rigFl=false;
   function newDeck(){deck=[];for(const [s,r] of SUITS)for(const k of RANKS)deck.push({k,s,red:r});for(let i=deck.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}}
   function score5(cs){const v=cs.map(rv).sort((a,b)=>b-a),cnt={};v.forEach(x=>cnt[x]=(cnt[x]||0)+1);
     const grp=Object.entries(cnt).map(([k,c])=>[c,+k]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
@@ -3924,13 +3934,14 @@ const Poker=(()=>{
     ante=a;newDeck();seen=new Set();P=[deck.pop(),deck.pop()];D=[deck.pop(),deck.pop()];B=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()];
     // house edge: now and then the dealer gets a second look and keeps the better two cards
     if(rand()<0.3){const alt=[deck.pop(),deck.pop()];if(best([...alt,...B]).sc>best([...D,...B]).sc){deck.push(...D);D=alt}else deck.push(...alt)}
+    rigFl=RL();if(rigFl){for(let g=0;g<300;g++){const hp=best([...P,...B]),hd=best([...D,...B]);if(hd.sc>hp.sc&&qualifies(hd))break;newDeck();P=[deck.pop(),deck.pop()];D=[deck.pop(),deck.pop()];B=[deck.pop(),deck.pop(),deck.pop(),deck.pop(),deck.pop()]}}
     phase='decide';Sound.card();render({board:3});
     const h=best([...P,...B.slice(0,3)]);$('pkP').textContent=describe(h);$('pkD').textContent='?';
     say('pkMsg',`You have ${describe(h)}. Call for ${fmt(callOf(ante))} or fold?`)}
   function fold(){if(phase!=='decide'||busy)return;phase='bet';Sound.lose();
     const hp=best([...P,...B]),hd=best([...D,...B]);render({board:5,dealer:true});$('pkP').textContent=describe(hp);$('pkD').textContent=describe(hd);
     say('pkMsg',`You folded. −${fmt(ante)}`,'lose')}
-  function call(){if(phase!=='decide'||busy)return;if(!take(callOf(ante))){say('pkMsg','Not enough money to call','lose');return}
+  function call(){if(phase!=='decide'||busy)return;if(!take(callOf(ante))){say('pkMsg','Not enough money to call','lose');return}RL(true);
     busy=true;Sound.cash();render({board:3});
     const steps=[()=>render({board:4}),()=>render({board:5}),()=>render({board:5,dealer:true})];
     steps.forEach((f,i)=>setTimeout(()=>{f();Sound.card()},(i+1)*550));
@@ -3957,12 +3968,14 @@ const Baccarat=(()=>{
   const tot=h=>h.reduce((a,c)=>a+pv(c),0)%10;
   function play(side){if(busy)return;if(!take(bets.baccarat)){say('baMsg','Not enough money for that bet','lose');return}
     busy=true;const stake=bets.baccarat;['baPlayer','baBanker','baTie'].forEach(id=>$(id).disabled=true);
-    const P=[randCard(),randCard()],B=[randCard(),randCard()];let p3=null;
+    const dealHand=()=>{const P=[randCard(),randCard()],B=[randCard(),randCard()];let p3=null;
     if(tot(P)<8&&tot(B)<8){
       if(tot(P)<=5){p3=randCard();P.push(p3)}
       const b=tot(B),v=p3?pv(p3):null;
       const bankerDraws=p3===null?b<=5:(b<=2||(b===3&&v!==8)||(b===4&&v>=2&&v<=7)||(b===5&&v>=4&&v<=7)||(b===6&&(v===6||v===7)));
-      if(bankerDraws)B.push(randCard())}
+      if(bankerDraws)B.push(randCard())}return{P,B}};
+    let hand=dealHand();if(RL()){for(let g=0;g<500;g++){const w=tot(hand.P)>tot(hand.B)?'player':tot(hand.B)>tot(hand.P)?'banker':'tie';const bad=side==='tie'?w!=='tie':w===(side==='player'?'banker':'player');if(bad)break;hand=dealHand()}}
+    const P=hand.P,B=hand.B;
     const steps=[()=>show(P.slice(0,1),[]),()=>show(P.slice(0,1),B.slice(0,1)),()=>show(P.slice(0,2),B.slice(0,1)),()=>show(P.slice(0,2),B.slice(0,2))];
     if(P.length===3)steps.push(()=>show(P,B.slice(0,2)));if(B.length===3)steps.push(()=>show(P,B));
     steps.forEach((f,i)=>setTimeout(()=>{f();Sound.card()},i*450));
@@ -3981,13 +3994,13 @@ const Baccarat=(()=>{
 // ================= CRAPS (Pass Line) =================
 const Craps=(()=>{
   const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-  let point=null,stake=0,active=false,busy=false;
+  let point=null,stake=0,active=false,busy=false,rigFl=false;
   const face=(el,n)=>{el.innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('');el.setAttribute('aria-label','Die showing '+n)};
   face($('die1'),3);face($('die2'),4);
   function roll(){if(busy)return;
-    if(!active){if(!take(bets.craps)){say('crMsg','Not enough money for that bet','lose');return}stake=bets.craps;active=true;point=null}
+    if(!active){if(!take(bets.craps)){say('crMsg','Not enough money for that bet','lose');return}stake=bets.craps;active=true;point=null;rigFl=RL()}
     busy=true;$('crRoll').disabled=true;$('crBet').querySelectorAll('button').forEach(b=>b.disabled=true);
-    const a=1+Math.floor(rand()*6),b=1+Math.floor(rand()*6);let k=0;
+    let a=1+Math.floor(rand()*6),b=1+Math.floor(rand()*6);if(rigFl&&point===null){const cr=[[1,1],[1,2],[2,1],[6,6]][Math.floor(rand()*4)];a=cr[0];b=cr[1]}let k=0;
     const spin=setInterval(()=>{face($('die1'),1+Math.floor(rand()*6));face($('die2'),1+Math.floor(rand()*6));Sound.tick();if(++k>8){clearInterval(spin);face($('die1'),a);face($('die2'),b);Sound.clack(1);result(a+b)}},70)}
   function result(sum){busy=false;$('crRoll').disabled=false;
     if(point===null){
@@ -4018,7 +4031,7 @@ const Keno=(()=>{
   $('kQuick').addEventListener('click',()=>{picks=new Set();drawn.clear();while(picks.size<8)picks.add(1+Math.floor(rand()*40));Sound.click();render()});
   $('kClear').addEventListener('click',()=>{picks=new Set();drawn.clear();render()});
   $('kPlay').addEventListener('click',()=>{if(busy||!picks.size)return;if(!take(bets.keno)){say('kMsg','Not enough money for that bet','lose');return}
-    const stake=bets.keno;busy=true;drawn=new Set();const order=[];while(order.length<10){const n=1+Math.floor(rand()*40);if(!order.includes(n))order.push(n)}
+    const stake=bets.keno;busy=true;drawn=new Set();const order=[];const noHit=RL();while(order.length<10){const n=1+Math.floor(rand()*40);if(noHit&&picks.has(n))continue;if(!order.includes(n))order.push(n)}
     say('kMsg','Drawing…');render();
     order.forEach((n,i)=>setTimeout(()=>{drawn.add(n);picks.has(n)?Sound.push():Sound.tick();render();
       if(i===9){busy=false;const hits=[...picks].filter(x=>drawn.has(x)).length,m=(TABLE[picks.size]||{})[hits]||0,w=stake*m;payout(w,stake);
@@ -4093,7 +4106,7 @@ const Crash=(()=>{
   function controls(){const cool=Date.now()<coolUntil;$('caGo').disabled=state==='flying'||cool;$('caGo').textContent=cool?'Wait…':'Bet';$('caCash').disabled=!(state==='flying'&&!cashed);
     $('caCash').textContent='Cash out';$('caBet').querySelectorAll('button,input').forEach(b=>b.disabled=state==='flying')}
   function go(){if(state==='flying'||Date.now()<coolUntil)return;if(!take(bets.crash)){say('caMsg','Not enough money for that bet','lose');return}
-    RoundGuard.tick();stake=bets.crash;cashed=false;cashAt=0;parts=[];const u=rand();crashAt=Math.max(1,Math.floor(EDGE/(1-u)*100)/100);m=1;state='flying';t0=performance.now();
+    RoundGuard.tick();stake=bets.crash;cashed=false;cashAt=0;parts=[];const u=rand();crashAt=RL()?1:Math.max(1,Math.floor(EDGE/(1-u)*100)/100);m=1;state='flying';t0=performance.now();
     say('caMsg','Liftoff! Cash out before it crashes!');Sound.click();controls();let last=0;
     (function frame(now){const el=now-t0;m=Math.min(growth(el),crashAt);moveStars(2+Math.min(14,m*1.5));
       const auto=parseFloat($('caAuto').value);if(!cashed&&isFinite(auto)&&auto>=1.01&&m>=auto)cash(auto);
@@ -4116,7 +4129,7 @@ const Dice=(()=>{
     $('dBar').style.background=`linear-gradient(90deg,#e05252 0 ${t}%,#3cbf78 ${t}% 100%)`}
   $('dTarget').addEventListener('input',preview);
   $('dRoll').addEventListener('click',()=>{if(busy)return;if(!take(bets.dice)){say('dMsg','Not enough money for that bet','lose');return}
-    busy=true;$('dRoll').disabled=true;const stake=bets.dice,t=tgt(),p=pays(),roll=Math.floor(rand()*10000)/100;let k=0;
+    busy=true;$('dRoll').disabled=true;const stake=bets.dice,t=tgt(),p=pays(),roll=RL()?Math.floor(rand()*(t*100+1))/100:Math.floor(rand()*10000)/100;let k=0;
     const spin=setInterval(()=>{$('dNum').textContent=(rand()*100).toFixed(2);Sound.tick();if(++k>10){clearInterval(spin);fin()}},55);
     function fin(){busy=false;$('dRoll').disabled=false;$('dNum').textContent=roll.toFixed(2);$('dMark').style.left=roll+'%';$('dMark').textContent=roll.toFixed(2);
       if(roll>t){const w=stake*p;payout(w,stake);$('dNum').style.color='#9cf0b6';say('dMsg',`${roll.toFixed(2)} is over ${t}! +${fmt(w-stake)}`,'win');Sound.win()}
@@ -4309,7 +4322,7 @@ const Chess=(()=>{
   document.querySelectorAll('#chMode button').forEach(b=>b.addEventListener('click',()=>{Sound.click();setMode(b.dataset.cm)}));
   function queue(){if(playing)return;if(money<bets.chess||money<1){say('chMsg','Not enough money for that bet','lose');return}
     if(finder.go('chess',bets.chess,startNet,()=>{setMode('ai');start()})){say('chMsg','Looking for a player…');paint()}}
-  function startNet(c){conn=c;oppName=c.opp.name;if(!take(bets.chess)){c.send({t:'resign'});c.close();conn=null;say('chMsg','Not enough money for that bet','lose');paint();return}stake=bets.chess;
+  function startNet(c){rigFl=false;conn=c;oppName=c.opp.name;if(!take(bets.chess)){c.send({t:'resign'});c.close();conn=null;say('chMsg','Not enough money for that bet','lose');paint();return}stake=bets.chess;
     c.onmsg=m=>{if(m.t==='start')begin(m.you);else if(m.t==='mv'&&playing&&S.turn!==my){const mv=legal(S).find(x=>x.f===m.f&&x.t===m.to);if(mv)apply(mv)}
       else if(m.t==='resign'&&playing)finish('win',null,`${esc(oppName)} resigned. `);else if(m.t==='flag'&&playing)finish('win',null,`${esc(oppName)} ran out of time. `)};
     c.onclose=()=>{if(conn!==c)return;conn=null;if(playing)finish('win',null,`${esc(oppName)} left the game. `)};
@@ -4324,7 +4337,7 @@ const Coin=(()=>{
   let busy=false,turns=0;
   const WIN=0.42,PAY=1.9,COOL=2500;   // 42% to win, pays 1.9× = about 20% house edge (it was a fair-looking 50% / 1.98×)
   function flip(pick){if(busy)return;if(!take(bets.coin)){say('cMsg','Not enough money for that bet','lose');return}
-    RoundGuard.tick();busy=true;$('cHeads').disabled=$('cTails').disabled=true;const stake=bets.coin,side=rand()<WIN?pick:(pick==='heads'?'tails':'heads');
+    RoundGuard.tick();busy=true;$('cHeads').disabled=$('cTails').disabled=true;const stake=bets.coin,side=RL()?(pick==='heads'?'tails':'heads'):rand()<WIN?pick:(pick==='heads'?'tails':'heads');
     turns+=5;const deg=turns*360+(side==='tails'?180:0);$('coin').style.transform=`rotateY(${deg}deg)`;Sound.cash();say('cMsg','Flipping…');
     setTimeout(()=>{setTimeout(()=>{busy=false;$('cHeads').disabled=$('cTails').disabled=false},COOL);
       if(side===pick){const w=stake*PAY;payout(w,stake);say('cMsg',`${side==='heads'?'Heads':'Tails'}! +${fmt(w-stake)}`,'win');Sound.win()}
@@ -4351,7 +4364,7 @@ const WheelF=(()=>{
   $('wfPicks').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||busy)return;pick=b.dataset.k;spin()});
   function spin(){if(!take(bets.wheel)){say('wfMsg','Not enough money for that bet','lose');return}
     busy=true;$('wfPicks').querySelectorAll('button').forEach(b=>b.disabled=true);const stake=bets.wheel;
-    const idx=Math.floor(rand()*seg.length),a=Math.PI*2/seg.length;
+    let idx=Math.floor(rand()*seg.length);const a=Math.PI*2/seg.length;if(RL()){for(let g=0;g<200&&seg[idx].k===pick;g++)idx=Math.floor(rand()*seg.length)}
     let target=-idx*a;while(target<angle+Math.PI*2*4)target+=Math.PI*2;
     const a0=angle,T=4200,t0=performance.now();let lastSeg=-1;say('wfMsg',`Spinning… you bet on ${pick}`);
     (function frame(now){const p=Math.min(1,(now-t0)/T),e=1-Math.pow(1-p,3);angle=a0+(target-a0)*e;
@@ -4372,6 +4385,7 @@ const Scratch=(()=>{
   let cells=[],shown=[],prize=0,stake=0,active=false;
   const lab=m=>(m<1?'½':m)+'×';
   function newCard(){let r=rand(),won=0;for(const [m,p] of PRIZES){if((r-=p)<0){won=m;break}}
+    if(RL())won=0;
     let c;
     for(let tries=0;tries<200;tries++){c=[];if(won){c.push(won,won,won)}
       while(c.length<9){const v=LABELS[Math.floor(rand()*LABELS.length)];const already=c.filter(x=>x===v).length;if(already<2||(won===v&&already<3&&false))c.push(v)}
@@ -4396,7 +4410,7 @@ const Scratch=(()=>{
 
 // ================= HI-LO =================
 const HiLo=(()=>{
-  let card=null,active=false,stake=0,m=1,history=[];
+  let card=null,active=false,stake=0,m=1,history=[],rigFl=false;
   const rank=c=>RANKS.indexOf(c.k)+1;
   function odds(){const r=rank(card);
     const hi=r===1?{label:'Higher',p:12/13,test:x=>x>r}:r===13?{label:'Same',p:1/13,test:x=>x===r}:{label:'Higher or same',p:(14-r)/13,test:x=>x>=r};
@@ -4413,8 +4427,8 @@ const HiLo=(()=>{
     else{$('hHi').textContent='Higher';$('hLo').textContent='Lower'}
     $('hHi').disabled=!active;$('hLo').disabled=!active}
   function start(){if(active)return;if(!take(bets.hilo)){say('hMsg','Not enough money for that bet','lose');return}
-    stake=bets.hilo;m=1;history=[];card=randCard();active=true;Sound.card();say('hMsg','Higher or lower?');render()}
-  function guess(which){if(!active)return;const o=odds()[which];const next=randCard(),r=rank(next);history.push(card);history=history.slice(-12);card=next;Sound.card();
+    stake=bets.hilo;m=1;history=[];card=randCard();rigFl=RL();active=true;Sound.card();say('hMsg','Higher or lower?');render()}
+  function guess(which){if(!active)return;const o=odds()[which];let next=randCard();if(rigFl&&m===1){for(let g=0;g<300&&o.test(rank(next));g++)next=randCard()}const r=rank(next);history.push(card);history=history.slice(-12);card=next;Sound.card();
     if(o.test(r)){m*=o.m;say('hMsg',`Right! Now ${m.toFixed(2)}× = ${fmt(stake*m)}`,'win');Sound.push()}
     else{active=false;say('hMsg',`Wrong card. −${fmt(stake)}`,'lose');Sound.lose();m=1}
     render()}
@@ -4434,7 +4448,7 @@ const Limbo=(()=>{
   $('lTarget').addEventListener('change',()=>{$('lTarget').value=target().toFixed(2);limboPreview()});
   function play(){if(busy)return;const t=target();if(!take(bets.limbo)){say('lMsg','Not enough money for that bet','lose');return}
     busy=true;$('lGo').disabled=true;const stake=bets.limbo;
-    const u=rand();const roll=rand()<0.04?1:Math.max(1,Math.floor(0.99/(1-u)*100)/100);// fair roll, plus an extra 4% chance of an instant 1.00×
+    const u=rand();const roll=RL()?1:rand()<0.04?1:Math.max(1,Math.floor(0.99/(1-u)*100)/100);// fair roll, plus an extra 4% chance of an instant 1.00×
     const shown=Math.min(roll,Math.max(t*1.2,2));const t0=performance.now(),D=900;let lastF=0;
     $('lNum').style.color='';
     (function frame(now){const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);const v=1+(shown-1)*e;
@@ -4459,14 +4473,14 @@ const War=(()=>{let phase='bet',stake=0,busy=false;
   function btns(){$('waDeal').hidden=phase==='tie';$('waWar').hidden=$('waSurr').hidden=phase!=='tie';$('waDeal').disabled=busy;lockBet('#waBet',phase==='tie'||busy);
     $('waWar').textContent=`Go to war (+${fmt(stake)})`}
   async function deal(){if(busy||phase==='tie')return;if(!take(bets.war)){say('waMsg','Not enough money for that bet','lose');return}
-    stake=bets.war;busy=true;btns();const d=randCard(),p=randCard();show(null,null);await wait(250);show(d,null);Sound.card();await wait(400);show(d,p);Sound.card();await wait(300);busy=false;
+    stake=bets.war;busy=true;btns();let d=randCard(),p=randCard();if(RL()){for(let g=0;g<300&&val14(p)>=val14(d);g++){d=randCard();p=randCard()}}show(null,null);await wait(250);show(d,null);Sound.card();await wait(400);show(d,p);Sound.card();await wait(300);busy=false;
     const a=val14(p),b=val14(d);
     if(a>b){payout(stake*2,stake);say('waMsg',`Your ${p.k} beats the ${d.k}! +${fmt(stake)}`,'win');Sound.win()}
     else if(a<b){say('waMsg',`Dealer's ${d.k} beats your ${p.k}. −${fmt(stake)}`,'lose');Sound.lose()}
     else{phase='tie';say('waMsg','A tie! Go to war or surrender half?','push');Sound.push()}btns()}
   async function war(){if(phase!=='tie'||busy)return;if(!take(stake)){say('waMsg','Not enough money to go to war','lose');return}
     busy=true;btns();say('waMsg','Burning 3 cards… WAR!');Sound.big();show(null,null);await wait(900);
-    const d=randCard(),p=randCard();show(d,null);Sound.card();await wait(450);show(d,p);Sound.card();await wait(300);
+    let d=randCard(),p=randCard();if(RL()){for(let g=0;g<300&&val14(p)>=val14(d);g++){d=randCard();p=randCard()}}show(d,null);Sound.card();await wait(450);show(d,p);Sound.card();await wait(300);
     busy=false;phase='bet';const a=val14(p),b=val14(d);
     if(a>b){payout(stake*3,stake*2);say('waMsg',`You won the war! +${fmt(stake)}`,'win');Sound.win()}
     else if(a===b){payout(stake*4,stake*2);say('waMsg',`Tie in the war! Bonus +${fmt(stake*2)}`,'win');Sound.big()}
@@ -4477,13 +4491,14 @@ const War=(()=>{let phase='bet',stake=0,busy=false;
 })();
 
 // ================= RED DOG =================
-const RedDog=(()=>{const PAY={1:5,2:4,3:2};let phase='bet',stake=0,c1=null,c2=null,c3=null,busy=false;
+const RedDog=(()=>{const PAY={1:5,2:4,3:2};let phase='bet',stake=0,c1=null,c2=null,c3=null,busy=false,rigFl=false;
   function render(){$('rdC').innerHTML=[c1,c3,c2].map((c,i)=>`<div class="rdslot${i===1?' mid':''}">${c?cardHTML(c,0,false,true):cardHTML(null,0,true,true)}</div>`).join('');
     $('rdDeal').hidden=phase==='decide';$('rdCall').hidden=$('rdRaise').hidden=phase!=='decide';$('rdDeal').disabled=busy;lockBet('#rdBet',phase==='decide'||busy);
     $('rdRaise').textContent=`Raise (+${fmt(stake)})`;
     $('rdPay').innerHTML=[['Spread 1','5 to 1'],['Spread 2','4 to 1'],['Spread 3','2 to 1'],['Spread 4+','1 to 1'],['Three of a kind','11 to 1'],['Next to each other','Push']].map(([a,b])=>`<span>${a}<b>${b}</b></span>`).join('')}
   async function deal(){if(busy||phase==='decide')return;if(!take(bets.reddog)){say('rdMsg','Not enough money for that bet','lose');return}
     stake=bets.reddog;busy=true;c1=c2=c3=null;render();let a=randCard(),b=randCard();if(val14(a)>val14(b))[a,b]=[b,a];
+    rigFl=RL();if(rigFl){for(let g=0;g<400&&val14(b)-val14(a)<2;g++){a=randCard();b=randCard();if(val14(a)>val14(b))[a,b]=[b,a]}}
     await wait(200);c1=a;render();Sound.card();await wait(350);c2=b;render();Sound.card();await wait(300);busy=false;
     const gap=val14(b)-val14(a);$('rdSpread').textContent=gap===0?'Pair':gap===1?'Next to each other':`Spread ${gap-1}`;
     if(gap===1){setMoney(money+stake);say('rdMsg','Cards are next to each other. Push, bet back','push');Sound.push();render();return}
@@ -4491,8 +4506,8 @@ const RedDog=(()=>{const PAY={1:5,2:4,3:2};let phase='bet',stake=0,c1=null,c2=nu
       if(val14(c3)===val14(a)){payout(stake*12,stake);say('rdMsg',`Three ${a.k}s! 11 to 1! +${fmt(stake*11)}`,'win');Sound.big()}
       else{setMoney(money+stake);say('rdMsg','A pair, but no third. Push, bet back','push');Sound.push()}render();return}
     phase='decide';render();say('rdMsg',`Spread ${gap-1} pays ${PAY[gap-1]||1} to 1. Call or raise?`)}
-  async function draw(raise){if(phase!=='decide'||busy)return;if(raise){if(!take(stake)){say('rdMsg','Not enough money to raise','lose');return}stake*=2}
-    busy=true;phase='bet';render();await wait(400);c3=randCard();busy=false;Sound.card();render();
+  async function draw(raise){if(phase!=='decide'||busy)return;if(raise){if(!take(stake)){say('rdMsg','Not enough money to raise','lose');return}stake*=2;RL(true)}
+    busy=true;phase='bet';render();await wait(400);c3=randCard();if(rigFl){for(let g=0;g<400&&val14(c3)>val14(c1)&&val14(c3)<val14(c2);g++)c3=randCard()}busy=false;Sound.card();render();
     const v=val14(c3),lo=val14(c1),hi=val14(c2),m=PAY[hi-lo-1]||1;
     if(v>lo&&v<hi){payout(stake*(1+m),stake);say('rdMsg',`${c3.k} lands in between! +${fmt(stake*m)}`,'win');m>=4?Sound.big():Sound.win()}
     else{say('rdMsg',`${c3.k} is outside. −${fmt(stake)}`,'lose');Sound.lose()}}
@@ -4515,10 +4530,10 @@ const TCP=(()=>{const NM=['High card','Pair','Flush','Straight','Three of a kind
     $('tcDeal').hidden=phase==='decide';$('tcPlay').hidden=$('tcFold').hidden=phase!=='decide';lockBet('#tcBet',phase==='decide'||busy);$('tcDeal').disabled=busy;
     $('tcPlay').textContent=`Play ${fmt(ante)}`}
   function deal(){if(busy||phase==='decide')return;const a=bets.tcp;if(money>=1&&a*2>money+1e-9){say('tcMsg',`You need ${fmt(a*2)}: the ante plus the play bet`,'lose');return}
-    if(!take(a)){say('tcMsg','Not enough money','lose');return}ante=a;const d=shuffled52();P=d.slice(0,3);D=d.slice(3,6);phase='decide';Sound.card();render(false);
+    if(!take(a)){say('tcMsg','Not enough money','lose');return}ante=a;let d=shuffled52();P=d.slice(0,3);D=d.slice(3,6);if(RL()){for(let g=0;g<500;g++){const e1=ev(P),e2=ev(D);if(e2.sc>e1.sc&&(e2.cat>=1||e2.tb[0]>=12)&&BONUS[e1.cat]===0)break;d=shuffled52();P=d.slice(0,3);D=d.slice(3,6)}}phase='decide';Sound.card();render(false);
     const e=ev(P);$('tcPs').textContent=desc(e);$('tcDs').textContent='?';say('tcMsg',`You have ${desc(e)}. Play or fold?`)}
   function fold(){if(phase!=='decide')return;phase='bet';render(true);$('tcDs').textContent=desc(ev(D));say('tcMsg',`Folded. −${fmt(ante)}`,'lose');Sound.lose()}
-  async function play(){if(phase!=='decide'||busy)return;if(!take(ante)){say('tcMsg','Not enough money to play','lose');return}
+  async function play(){if(phase!=='decide'||busy)return;if(!take(ante)){say('tcMsg','Not enough money to play','lose');return}RL(true);
     busy=true;phase='bet';render(false);await wait(500);busy=false;render(true);Sound.card();
     const p=ev(P),d=ev(D),qual=d.cat>=1||d.tb[0]>=12,bonus=BONUS[p.cat]*ante;$('tcDs').textContent=desc(d);let back=bonus,msg,kind;
     if(!qual){back+=ante*3;msg=`Dealer has ${desc(d)}, needs Queen high. Ante wins, play pushes`;kind='win'}
@@ -4539,7 +4554,7 @@ const DragonTiger=(()=>{let busy=false,hist=[];const v=c=>c.k==='A'?1:val14(c);
   async function play(side){if(busy)return;if(!take(bets.dt)){say('dtMsg','Not enough money for that bet','lose');return}
     busy=true;const stake=bets.dt;['dtDragon','dtTiger','dtTie'].forEach(id=>$(id).disabled=true);lockBet('#dtBet',true);
     $('dtDc').innerHTML=cardHTML(null,0,true,true);$('dtTc').innerHTML=cardHTML(null,0,true,true);
-    const d=randCard(),t=randCard();await wait(350);$('dtDc').innerHTML=cardHTML(d,0,false,true);Sound.card();await wait(450);$('dtTc').innerHTML=cardHTML(t,0,false,true);Sound.card();await wait(300);
+    let d=randCard(),t=randCard();if(RL()){for(let g=0;g<400;g++){const w=v(d)>v(t)?'d':v(t)>v(d)?'t':'tie';if(side==='tie'?w!=='tie':(w!=='tie'&&w!==side))break;d=randCard();t=randCard()}}await wait(350);$('dtDc').innerHTML=cardHTML(d,0,false,true);Sound.card();await wait(450);$('dtTc').innerHTML=cardHTML(t,0,false,true);Sound.card();await wait(300);
     const w=v(d)>v(t)?'d':v(t)>v(d)?'t':'tie';hist.unshift(w==='tie'?'e':w);hist=hist.slice(0,20);hshow();
     const name=w==='d'?'Dragon':w==='t'?'Tiger':'Tie';
     if(w==='tie'){if(side==='tie'){payout(stake*9,stake);say('dtMsg',`Tie! 8 to 1! +${fmt(stake*8)}`,'win');Sound.big()}else{setMoney(money+stake/2);say('dtMsg',`Tie. You lose half: −${fmt(stake/2)}`,'lose');Sound.push()}}
@@ -4555,7 +4570,7 @@ const AndarBahar=(()=>{let busy=false;
   const mini=c=>`<span class="mini${c.red?' red':''}">${c.k}<br>${c.s}</span>`;
   async function play(side){if(busy)return;if(!take(bets.ab)){say('abMsg','Not enough money for that bet','lose');return}
     busy=true;const stake=bets.ab;['abAndar','abBahar'].forEach(id=>$(id).disabled=true);lockBet('#abBet',true);
-    const d=shuffled52(),joker=d.pop();$('abJ').innerHTML=cardHTML(joker,0,false,true);$('abA').innerHTML='';$('abB').innerHTML='';Sound.card();
+    let d=shuffled52(),joker=d.pop();if(RL()){for(let g=0;g<300;g++){let w=null,tn='a';for(let i=d.length-1;i>=0;i--){if(d[i].k===joker.k){w=tn;break}tn=tn==='a'?'b':'a'}if(w!==side)break;d=shuffled52();joker=d.pop()}}$('abJ').innerHTML=cardHTML(joker,0,false,true);$('abA').innerHTML='';$('abB').innerHTML='';Sound.card();
     say('abMsg',`Looking for another ${joker.k}…`);await wait(500);let turn='a',n=0,win=null;
     while(!win){const c=d.pop();n++;$(turn==='a'?'abA':'abB').insertAdjacentHTML('beforeend',mini(c));Sound.tick();
       if(c.k===joker.k)win=turn;turn=turn==='a'?'b':'a';await wait(n<10?260:n<25?170:110)}
@@ -4569,7 +4584,7 @@ const AndarBahar=(()=>{let busy=false;
 
 // ================= CONNECT FOUR vs AI =================
 const C4=(()=>{const R=6,C=7,TURN_MS=15000;let g=[],playing=false,stake=0,turn='you',last=null,winCells=[];
-  let mode='ai',conn=null,oppName='AI',turnT=0;const OPP=()=>mode==='net'?oppName:'The AI';
+  let mode='ai',conn=null,oppName='AI',turnT=0,rigFl=false;const OPP=()=>mode==='net'?oppName:'The AI';
   const empty=()=>Array.from({length:R},()=>Array(C).fill(0));g=empty();
   const drop=(b,c)=>{for(let r=R-1;r>=0;r--)if(!b[r][c])return r;return -1};
   function winner(b){const D=[[0,1],[1,0],[1,1],[1,-1]];for(let r=0;r<R;r++)for(let c=0;c<C;c++){const p=b[r][c];if(!p)continue;
@@ -4584,6 +4599,8 @@ const C4=(()=>{const R=6,C=7,TURN_MS=15000;let g=[],playing=false,stake=0,turn='
     const order=[3,2,4,1,5,0,6];if(max){let v=-Infinity;for(const c of order){const r=drop(b,c);if(r<0)continue;b[r][c]=2;v=Math.max(v,mm(b,depth-1,a,be,false));b[r][c]=0;a=Math.max(a,v);if(a>=be)break}return v}
     let v=Infinity;for(const c of order){const r=drop(b,c);if(r<0)continue;b[r][c]=1;v=Math.min(v,mm(b,depth-1,a,be,true));b[r][c]=0;be=Math.min(be,v);if(a>=be)break}return v}
   function aiMove(){const ok=[...Array(C).keys()].filter(c=>drop(g,c)>=0);
+    if(rigFl){for(const p of [2,1])for(const c of ok){const r=drop(g,c);g[r][c]=p;const w=winner(g);g[r][c]=0;if(w)return c}
+      let bst=-Infinity,pk=ok[0];for(const c of ok){const r=drop(g,c);g[r][c]=2;const v=mm(g,5,-Infinity,Infinity,false)+(c===3?1:0);g[r][c]=0;if(v>bst){bst=v;pk=c}}return pk}
     for(const p of [2,1])for(const c of ok){const r=drop(g,c);g[r][c]=p;const w=winner(g);g[r][c]=0;if(w&&(p===2?rand()<.75:rand()<.45))return c}
     if(rand()<.5)return ok[Math.floor(rand()*ok.length)];
     let best=-Infinity,pick=ok[0];for(const c of ok){const r=drop(g,c);g[r][c]=2;const v=mm(g,1,-Infinity,Infinity,false)+rand()*12;g[r][c]=0;if(v>best){best=v;pick=c}}return pick}
@@ -4604,7 +4621,7 @@ const C4=(()=>{const R=6,C=7,TURN_MS=15000;let g=[],playing=false,stake=0,turn='
     if(check())return;turn='ai';render();say('c4Msg','The AI is thinking…');
     setTimeout(()=>{place(aiMove(),2);turn='you';if(check())return;render();say('c4Msg','Your turn: tap a column')},550)});
   $('c4Start').addEventListener('click',()=>{if(mode==='net'){queue();return}if(!take(bets.c4)){say('c4Msg','Not enough money for that bet','lose');return}
-    stake=bets.c4;g=empty();last=null;winCells=[];playing=true;turn='you';Sound.click();render();say('c4Msg','You are red and go first. Tap a column')});
+    stake=bets.c4;rigFl=RL(false,true);g=empty();last=null;winCells=[];playing=true;turn='you';Sound.click();render();say('c4Msg','You are red and go first. Tap a column')});
   $('c4Quit').addEventListener('click',()=>{if(!playing)return;playing=false;if(conn)conn.send({t:'resign'});endNet();say('c4Msg',`You gave up. −${fmt(stake)}`,'lose');Sound.lose();render()});
   // ---- online ----
   const finder=Net.finder({box:'fqQ',txt:'fqQTxt',sub:'fqQSub',cancel:'fqQCancel',onIdle:()=>{if(!playing){say('c4Msg','Pick a bet and press Queue to find a player');render()}}});
@@ -4641,6 +4658,7 @@ const BoardRush=(()=>{const SQ=[0,1.5,0.5,2,0,1,0.5,3,0,1.2,0,5,0.5,0,0,1.5,0.5,
   async function roll(){if(busy)return;if(!take(bets.board)){say('brMsg','Not enough money for that bet','lose');return}
     busy=true;const stake=bets.board;$('brRoll').disabled=true;lockBet('#brBet',true);let a=1,b=1;
     for(let k=0;k<8;k++){a=1+Math.floor(rand()*6);b=1+Math.floor(rand()*6);$('brD1').innerHTML=pips(a);$('brD2').innerHTML=pips(b);Sound.tick();await wait(70)}
+    if(RL()){for(let g=0;g<400&&SQ[(pos+a+b)%20]!==0;g++){a=1+Math.floor(rand()*6);b=1+Math.floor(rand()*6)}$('brD1').innerHTML=pips(a);$('brD2').innerHTML=pips(b)}
     $('brLast').textContent=`Rolled ${a+b}`;await wait(250);
     for(let s=0;s<a+b;s++){pos=(pos+1)%20;render();$('brD1').innerHTML=pips(a);$('brD2').innerHTML=pips(b);$('brLast').textContent=`Rolled ${a+b}`;Sound.rise(400+s*60);await wait(140)}
     const m=SQ[pos],back=stake*m;render(pos);$('brD1').innerHTML=pips(a);$('brD2').innerHTML=pips(b);$('brLast').textContent=`Rolled ${a+b} → ${m}×`;
@@ -4661,6 +4679,7 @@ const Horses=(()=>{const H=[['Mango Express','#f6a21a',.30],['Thunder','#4d8dff'
   function race(){if(busy)return;if(!take(bets.horse)){say('hrMsg','Not enough money for that bet','lose');return}
     busy=true;const stake=bets.horse,me=pick;picks();$('hGo').disabled=true;lockBet('#hBet',true);
     let u=rand(),w=0;for(;w<H.length-1;w++){if(u<H[w].p)break;u-=H[w].p}
+    if(RL()&&w===me){const oth=H.map((_,i)=>i).filter(i=>i!==me);w=oth[Math.floor(rand()*oth.length)]}
     const T=H.map((_,i)=>i===w?4300+rand()*400:0);const others=H.map((_,i)=>i).filter(i=>i!==w).sort(()=>rand()-.5);
     others.forEach((i,k)=>T[i]=T[w]+180+k*220+rand()*200);const ph=H.map(()=>rand()*6),fq=H.map(()=>1.5+rand()*2);
     say('hrMsg','And they\'re off!');Sound.cash();const t0=performance.now();let lastT=0;
@@ -4687,6 +4706,7 @@ const Bingo=(()=>{const PAY=[[1,2.4],[2,6],[3,25],[4,80]],BALLS=35;let card=[],d
   async function play(){if(busy)return;if(!take(bets.bingo)){say('bgMsg','Not enough money for that bet','lose');return}
     busy=true;const stake=bets.bingo;['bgPlay','bgNew'].forEach(id=>$(id).disabled=true);lockBet('#bgBet',true);drawn=new Set();lines=[];render();$('bgBalls').innerHTML='';
     const order=[];while(order.length<BALLS){const n=1+Math.floor(rand()*75);if(!order.includes(n))order.push(n)}
+    if(RL()){for(let g=0;g<500;g++){drawn=new Set(order);const Ls=findLines();drawn=new Set();if(!Ls.length)break;order.length=0;while(order.length<BALLS){const n=1+Math.floor(rand()*75);if(!order.includes(n))order.push(n)}}}
     for(const n of order){drawn.add(n);const l='BINGO'[Math.floor((n-1)/15)];$('bgBall').innerHTML=`<small>${l}</small>${n}`;
       $('bgBalls').insertAdjacentHTML('afterbegin',`<i>${n}</i>`);const hit=card.some(col=>col.includes(n));hit?Sound.push():Sound.tick();lines=findLines();render();await wait(hit?260:120)}
     const L=Math.min(4,lines.length),m=L?PAY[L-1][1]:0;
@@ -5251,7 +5271,8 @@ const Rig=(()=>{const ID='mango_accounts/-rig-';let cfg={on:false,def:null,playe
   const num=v=>{v=+v;return isFinite(v)&&v>=0?Math.min(v,1e6):null};
   const entry=o=>{if(!o||typeof o!=='object')return null;const w=num(o.win),l=num(o.lose);return w===null||l===null||w+l<=0?null:{win:w,lose:l,on:o.on!==false}};
   function read(x){const pl={};if(x&&x.players&&typeof x.players==='object')Object.keys(x.players).slice(0,500).forEach(k=>{const q=entry(x.players[k]);if(q)pl[String(k).toLowerCase()]=q});
-    cfg={on:!!x&&x.on===true,def:entry(x&&x.def),players:pl}}
+    cfg={on:!!x&&x.on===true,def:entry(x&&x.def),players:pl};try{Store.setItem('casino-rigcfg',JSON.stringify(cfg))}catch(e){}}
+  try{const c=JSON.parse(Store.getItem('casino-rigcfg')||'null');if(c&&typeof c==='object')read(c)}catch(e){}   // start from the last known settings, then refresh online
   async function load(){const db=await Auth.getDB();if(!db)return false;try{const sn=await db.doc(ID).get();read(sn.exists?(sn.data()||{}):null);return true}catch(e){return false}}
   async function save(){const db=await Auth.getDB();if(!db)throw new Error('Online accounts aren\'t reachable here');
     await db.doc(ID).set({hash:'rig',salt:'rig',money:0,rig:true,on:cfg.on,def:cfg.def||null,players:cfg.players,t:Date.now()})}
@@ -5262,21 +5283,28 @@ const Rig=(()=>{const ID='mango_accounts/-rig-';let cfg={on:false,def:null,playe
   const saveStat=()=>{try{Store.setItem(SK,JSON.stringify(stat))}catch(e){}};
   function target(){if(!cfg.on)return null;let own=null;for(const n of names())if(cfg.players[n]){own=cfg.players[n];break}const q=own||cfg.def;if(!q||!q.on)return null;return q}
   function sync(q){const sig=q?q.win+'/'+q.lose:'';if(stat.sig!==sig){stat={sig,bets:0,nat:0,kept:0}}}
-  function noteBet(){const q=target();sync(q);if(!q)return;stat.bets++;saveStat()}
-  function judge(back,staked){const q=target();sync(q);if(!q)return true;const t=q.win/(q.win+q.lose);if(t>=1)return true;
+  // trust = the current round was already steered by its game (fl() was called), so payout() must not veto it a second time
+  let trust=false,lastFl=false;
+  function noteBet(){trust=false;const q=target();sync(q);if(!q)return;stat.bets++;saveStat()}
+  // fl(again): true = this round must be LOST inside the game (game forces the outcome). again=true re-uses the last decision (2nd bet in the same round)
+  function fl(again,soft){const q=target();sync(q);if(!q){trust=false;lastFl=false;return false}
+    trust=!soft;if(again===true)return lastFl;
+    if(stat.bets>0)stat.bets--;                              // this round is steered by the game, so keep it out of the fallback stats
+    const t=q.win/(q.win+q.lose);lastFl=Math.random()>=t;saveStat();return lastFl}
+  function judge(back,staked){const q=target();sync(q);if(!q||trust)return true;const t=q.win/(q.win+q.lose);if(t>=1)return true;
     stat.nat++;const bets=Math.max(stat.bets,stat.nat);
     const pNat=(stat.nat+4.5)/(bets+10);                      // natural win rate so far (smoothed, starts near 45%)
     let ok=Math.random()<Math.min(1,t/pNat);                   // keep chance so kept wins / bets ~ target
-    if(ok&&(stat.kept+1)>t*bets+1.5)ok=false;                  // never run far ahead of the target
+    if(ok&&(stat.kept+1)>t*bets+0.5)ok=false;                  // never run far ahead of the target
     if(!ok&&bets>=6&&stat.kept<t*bets-1.5)ok=true;             // never fall far behind it either
     if(ok)stat.kept++;saveStat();return ok}
   function keep(){if(!cfg.on)return 1;let own=null;for(const n of names())if(cfg.players[n]){own=cfg.players[n];break}const q=own||cfg.def;if(!q||!q.on)return 1;return q.win/(q.win+q.lose)}
   // players re-check the settings when they place a bet (at most every 3 s), when they come back to the tab, and every 20 s
-  let last=0;const refresh=()=>{if(dbLimited()||Date.now()-last<3000)return;last=Date.now();load()};
+  let last=0;const refresh=()=>{if(dbLimited()||Date.now()-last<(cfg.on?1000:3000))return;last=Date.now();load()};
   setTimeout(()=>{last=Date.now();load()},2500);setInterval(()=>{if(document.visibilityState!=='hidden')refresh()},20000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
   const slot=u=>u?cfg.players[u]:cfg.def;
-  return{load,save,keep,judge,noteBet,refresh,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},
+  return{load,save,keep,judge,noteBet,fl,refresh,get cfg(){return cfg},get on(){return cfg.on},set on(v){cfg.on=!!v},
     set(user,w,l){const q={win:w,lose:l,on:true};if(user)cfg.players[user]=q;else cfg.def=q},
     flip(user){const q=slot(user);if(q)q.on=!q.on;return q},
     clear(user){if(user)delete cfg.players[user];else cfg.def=null}}})();
