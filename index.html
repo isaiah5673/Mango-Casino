@@ -2458,7 +2458,7 @@ const PACKS=[
   {id:'s1finale',name:'Season 1 Finale',price:500000000,special:true,odds:[0,0,0,0,0,0,100],
     desc:'Five exclusive Ultra badge frames with animated galaxy outlines: 100% Ultra! Every opening gives one!',label:'S1 FINALE',c:['#a855f7','#10142f','#20d9e8'],ink:'#fff',
     pool:()=>FRAMES.filter(f=>f.s1f)},
-  {id:'xmas',name:'Christmas Pack',price:50000000,special:true,odds:[0,0,0,0,0,100],desc:`${XMAS.length} Christmas 2026 frames, titles and card backs, all equally likely`,label:'XMAS',c:['#4be07a','#1a7a3a','#08321a'],ink:'#fff',pool:()=>XMAS},
+  {id:'xmas',name:'Christmas Pack',price:50000000,special:true,odds:[50,30,14,5,1],desc:`${XMAS.length} Christmas 2026 frames, titles and card backs · Legendary 5% · Mythic 1%`,label:'XMAS',c:['#4be07a','#1a7a3a','#08321a'],ink:'#fff',pool:()=>XMAS},
   {id:'ultra',name:'Ultra Pack',price:750000000,special:true,odds:[0,0,35,60,4,0,1],desc:'Epic 35% · Legendary 60% · Mythic 4% · and a 1% shot at an Ultra badge frame',label:'ULTRA',c:['#ff3df5','#4b1fb0','#0d0830'],ink:'#fff',
     pool:()=>[...FRAMES,...TITLES,...BACKS,...GRADS].filter(f=>f.rar===6?!!f.s1f:(f.rar>=2&&f.rar<=4&&!f.ex&&f.price>0))},
   {id:'grads',name:'Gradients Pack',price:150000000,odds:[50,30,14,5,1],desc:'A gradient color for your chat messages (16 to collect)',label:'COLORS',c:['#ffb347','#c33cff','#22227a'],ink:'#fff',pool:()=>GRADS},
@@ -2502,8 +2502,8 @@ function packBtn(again){const p=packCur;if(!p)return;const b=$('packGo');
   else if(p.daily){const l=xdLeft();b.textContent=l>0?`Next free pack in ${clock(l)}`:'Open · FREE';b.disabled=packBusy||l>0}
   else{b.textContent=(again?'Open another · ':'Open · ')+fmt(p.price);b.disabled=packBusy||money<p.price}$('packClose').disabled=packBusy}
 function rollPack(p){let r=rand()*100,rar=p.odds.length-1;for(let i=0;i<p.odds.length;i++){if(r<p.odds[i]){rar=i;break}r-=p.odds[i]}
-  const okI=f=>p.special?true:(!f.ex&&f.price>0);let pool=p.pool().filter(f=>f.rar===rar&&okI(f));
-  for(let k=rar;!pool.length&&k>=0;k--)pool=p.pool().filter(f=>f.rar===k&&okI(f));
+  const okI=f=>p.special?true:(!f.ex&&f.price>0);const rk=f=>f.xm&&f.tier!==undefined?f.tier:f.rar;let pool=p.pool().filter(f=>rk(f)===rar&&okI(f));
+  for(let k=rar;!pool.length&&k>=0;k--)pool=p.pool().filter(f=>rk(f)===k&&okI(f));
   const fresh=pool.filter(f=>!shopData.owned.includes(f.id)),from=fresh.length?fresh:pool;return from[Math.floor(rand()*from.length)]}
 function openPack(){const p=packCur;if(!p||packBusy)return;
   if(p.free){if(p.used)return;p.used=true;p.onOpen&&p.onOpen()}
