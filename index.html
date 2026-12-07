@@ -824,6 +824,35 @@ body.calm .rar.ultra,body.calm .ttl.r6{animation:none}
 .ps-xpg span{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(255,255,255,.12);padding:2px 0}.ps-xpg b{color:#ffe14a}
 @media (max-width:640px){.ps-top{grid-template-columns:1fr}.ps-actions{justify-content:stretch}.ps-actions .btn{flex:1}}
 body.calm .rw.ready{animation:none}
+
+/* ===== Claw Machine ===== */
+.clwrap{position:relative;max-width:640px;margin:0 auto}
+#clCv{width:100%;height:auto;display:block;border-radius:14px;background:#130a2b;box-shadow:0 0 0 3px var(--rim),0 10px 30px rgba(0,0,0,.5)}
+.clwin{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,2,15,.76);border-radius:14px;z-index:3}
+.clwin .reveal b{font:900 20px "Playfair Display",serif;text-align:center}.clwin .reveal small{max-width:260px;text-align:center;opacity:.9}
+.clodds{gap:8px}
+.clo{display:grid;gap:1px;justify-items:center;min-width:94px;padding:6px 8px;border-radius:12px;border:2px solid var(--c);background:rgba(0,0,0,.35);font:800 12px Inter,sans-serif;color:var(--c)}
+.clo b{font:900 17px Inter,sans-serif;color:#fff}.clo em{font:600 11px Inter,sans-serif;opacity:.8;color:#fff;font-style:normal}
+.clo.top{box-shadow:0 0 14px var(--c);background:rgba(255,255,255,.12)}
+.clchip.on{outline:3px solid var(--gold);outline-offset:2px}
+.clctl{justify-content:space-around;gap:22px}
+.joy{width:132px;height:132px;border-radius:50%;position:relative;touch-action:none;cursor:grab;background:radial-gradient(#3b3b4a,#14141c);box-shadow:inset 0 0 0 4px var(--rim),0 6px 0 #000a}
+.joy i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8a,#c62f2f 60%,#7a1414);box-shadow:0 6px 0 #4a0c0c;pointer-events:none}
+.clbtns{display:grid;gap:12px}.clbig{min-height:64px;min-width:150px;font-size:20px}
+.joy{width:220px;height:76px;border-radius:38px}
+
+#v-claw h2,#clMsg span{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif!important;letter-spacing:-.3px}
+#v-claw h2{font-weight:900}
+#clMsg span{font-weight:800!important;font-size:clamp(16px,2.6vw,21px)!important}
+.clodds{display:grid;gap:7px;max-width:520px;margin:0 auto;font-family:Inter,system-ui,sans-serif}
+.clhd{text-align:center;font:800 16px Inter,system-ui,sans-serif}
+.clr{display:grid;grid-template-columns:96px 1fr 58px;align-items:center;gap:10px;font:700 14px Inter,system-ui,sans-serif}
+.clr .n{color:var(--c)}.clr .bar{height:11px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.clr .bar i{display:block;height:100%;border-radius:6px;background:var(--c);transition:width .25s}
+.clr b{text-align:right;font-variant-numeric:tabular-nums}.clr.hi .n,.clr.hi b{color:#fff}
+.clnt{text-align:center;font:500 12px Inter,system-ui,sans-serif;opacity:.7}
+.clamt{max-width:340px;margin:0 auto;width:100%}
+.clwin .reveal b{font-family:Inter,system-ui,sans-serif!important}
 </style>
 </head>
 <body>
@@ -1258,6 +1287,7 @@ body.calm .rw.ready{animation:none}
     <div class="felt" style="background:radial-gradient(90% 70% at 50% 30%,#2a5a46 0%,#10291f 100%)">
       <div class="shophead"><span class="pill">New items in <b id="shTimer">--</b></span></div>
       <div class="giftcard xmg" id="shGift"><div class="gicon">🎄</div><div class="gtxt"><b>Christmas Daily Gift</b><span id="shGiftTxt">Money + a random cosmetic every 24 hours</span></div><button class="btn" id="shGiftBtn">Open</button></div>
+      <div class="giftcard" id="shClaw"><div class="gicon">🕹️</div><div class="gtxt"><b>Claw Machine <span class="newtag">NEW</span></b><span>Pay any amount, grab a box, win cosmetics you can only get here</span></div><button class="btn" data-go="claw">Play</button></div>
       <div class="shsec" style="margin-top:6px"><h3>Boosts</h3><span>Always in stock</span></div>
       <div class="boostgrid" id="shBoost"></div>
       <div class="shsec"><h3>Cosmetic packs</h3><span>Tap a pack to see the odds</span></div>
@@ -1639,6 +1669,24 @@ body.calm .rw.ready{animation:none}
       </div>
       <div class="row" id="lBet"></div>
       <div class="row"><button class="btn" id="lGo">Bet</button></div>
+    </div>
+  </section>
+  <!-- CLAW MACHINE -->
+  <section id="v-claw" hidden>
+    <h2>Claw Machine <span class="newtag">NEW</span></h2>
+    <div class="row" style="justify-content:flex-start"><button class="btn alt" data-go="shop">← Back to Shop</button></div>
+    <div class="felt">
+      <div class="clwrap"><canvas id="clCv" width="640" height="480" aria-label="Claw machine"></canvas><div class="clwin" id="clWin" hidden></div></div>
+      <div class="msg" id="clMsg" aria-live="polite"><span>Type any amount, then press Start</span></div>
+    </div>
+    <div class="rail">
+      <div class="clodds" id="clOdds"></div>
+      <div class="row"><label class="field clamt">Entry amount<input id="clAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 25m or 1.5b"></label></div>
+      <div class="row clctl">
+        <div class="joy" id="clJoy" aria-label="Joystick"><i id="clKnob"></i></div>
+        <div class="clbtns"><button class="btn" id="clPlay">Start</button><button class="btn red clbig" id="clDrop">DROP ▼</button></div>
+      </div>
+      <div class="small">Pay any amount you like and press <b>Start</b>: the boxes get tossed in. Move left and right with the joystick, <b>A / D</b> or the arrow keys, then press <b>Space</b> to drop the claw. The claw only reaches the top of the pile, so buried boxes can't be grabbed, and every grab has a 49% chance to hold. The more you pay, the rarer the boxes get. Prizes include cosmetics you can only get here (a duplicate pays you back its sell value).</div>
     </div>
   </section>
 </main>
@@ -2042,7 +2090,7 @@ FRAMES.push(
   {id:'infinity',name:'Infinity Loop',rar:4,price:600000000},{id:'supernova',name:'Mango Supernova',rar:4,price:2000000000});
 FRAMES.push({id:'harvest',name:'Harvest Feast',rar:3,price:0,ex:true},{id:'bfriday',name:'Doorbuster',rar:3,price:0,ex:true});
 const RAR=[['Common','#c3ccd6'],['Rare','#5ea8ff'],['Epic','#c77dff'],['Legendary','#ffb52e'],['Mythic','#ff6ad5'],['Christmas 2026','#ff5a6a'],['Ultra','#ff3df5']];
-const itemTag=f=>f&&f.pu?`<span class="rar ultra">✦ ${f.rar===6?'Ultra':RAR[f.rar][0]} · Pass Ultra</span>`:f&&f.s1?`<span class="rar s1t${f.rar===6?' ultra':''}">${f.rar===6?'✦ Ultra':'⭐ '+RAR[f.rar][0]} · Season 1</span>`:f&&f.xm&&f.tier!==undefined?`<span class="rar x26">🎄 Christmas 2026 · ${RAR[f.tier][0]}</span>`:rarTag(f.rar);
+const itemTag=f=>f&&f.claw?`<span class="rar${f.rar===6?' ultra':''}"${f.rar===6?'':` style="color:${RAR[f.rar][1]};border-color:${RAR[f.rar][1]}"`}>🎰 Claw Machine · ${f.rar===6?'Ultra':RAR[f.rar][0]}</span>`:f&&f.pu?`<span class="rar ultra">✦ ${f.rar===6?'Ultra':RAR[f.rar][0]} · Pass Ultra</span>`:f&&f.s1?`<span class="rar s1t${f.rar===6?' ultra':''}">${f.rar===6?'✦ Ultra':'⭐ '+RAR[f.rar][0]} · Season 1</span>`:f&&f.xm&&f.tier!==undefined?`<span class="rar x26">🎄 Christmas 2026 · ${RAR[f.tier][0]}</span>`:rarTag(f.rar);
 const rarTag=r=>r===6?'<span class="rar ultra">✦ Ultra</span>':r===5?'<span class="rar x26">🎄 Christmas 2026</span>':`<span class="rar" style="color:${RAR[r][1]};border-color:${RAR[r][1]}">${RAR[r][0]}</span>`;
 const TITLES=[
   {id:'t_rookie',name:'Lucky Rookie',rar:0,price:1000},{id:'t_flip',name:'Coin Flipper',rar:0,price:2000},{id:'t_count',name:'Card Counter',rar:0,price:5000},
@@ -2112,6 +2160,49 @@ GRADS.push({id:'g_u_prism',name:'Prism',rar:6,c:['#ff3df5','#7a5cff','#2bd9ff','
 const gradHTML=(id,txt)=>`<span class="gtx ${id}">${txt}</span>`;
 (function(){const st=document.createElement('style');st.textContent=GRADS.map(g=>`.gtx.${g.id}{background-image:linear-gradient(90deg,${g.c.join(',')})${g.anim?';background-size:200% 100%;animation:gshine 3s linear infinite':''}}`).join('\n');document.head.appendChild(st)})();
 FRAMES.forEach(f=>f.kind='frame');
+// ---- cosmetics you can only get from the Claw Machine (never Pass Ultra items) ----
+const CLAWITEMS=[
+['frame','cm_f0','Prize Ring',0],['title','cm_t0','Grabber',0],['back','cm_b0','Gift Wrap',0],
+['frame','cm_f1','Tiny Claws',1],['title','cm_t1','Claw Fan',1],['back','cm_b1','Ribbon Blue',1],
+['frame','cm_f2','Capsule Orbit',2],['title','cm_t2','Prize Hunter',2],['back','cm_b2','Starry Prize',2],
+['frame','cm_f3','Golden Grabber',3],['title','cm_t3','Claw Champion',3],['back','cm_b3','Golden Box',3],
+['frame','cm_f4','Bow Garland',4],['title','cm_t4','Master of the Claw',4],['back','cm_b4','Mythic Bow',4],
+['frame','cm_f5','Jackpot Claw',6],['frame','cm_f6','Prism Capsules',6],['frame','cm_f7','Mega Bow',6],['frame','cm_f8','Star Haul',6],['frame','cm_f9','Claw Crown',6],
+['title','cm_t5','Claw Machine Legend',6],['title','cm_t6','Prize God',6],['title','cm_t7','Jackpot King',6],['title','cm_t8','Ultra Grabber',6],
+['frame','cm_f10','Claw Supernova',6],['frame','cm_f11','Prize Vortex',6],['frame','cm_f12','Diamond Claw',6],['frame','cm_f13','Inferno Jackpot',6],['frame','cm_f14','Galaxy Gripper',6],
+['back','cm_b5','Ultra Prism Claw',6],['back','cm_b6','Rainbow Wrap',6],['back','cm_b7','Cosmic Gift',6],['back','cm_b8','Jackpot Foil',6]];
+CLAWITEMS.forEach(([kind,id,name,rar])=>(kind==='frame'?FRAMES:kind==='title'?TITLES:BACKS).push({id,name,rar,kind,price:0,ex:true,claw:true}));
+(()=>{const B={
+ cm_b0:'linear-gradient(90deg,transparent 42%,#f3b93b 42% 58%,transparent 58%),repeating-linear-gradient(45deg,#eef2f6 0 8px,#c3ccd6 8px 16px)',
+ cm_b1:'linear-gradient(90deg,transparent 43%,#ffe27a 43% 57%,transparent 57%),linear-gradient(0deg,transparent 43%,#ffe27a 43% 57%,transparent 57%),radial-gradient(#86c1ff,#3f7fe0)',
+ cm_b2:'radial-gradient(circle,#fff 1px,transparent 2px) 0 0/14px 14px,linear-gradient(135deg,#dba6ff,#7a2fd0)',
+ cm_b3:'linear-gradient(90deg,transparent 43%,#c62f2f 43% 57%,transparent 57%),repeating-linear-gradient(45deg,rgba(255,255,255,.25) 0 2px,transparent 2px 8px),linear-gradient(135deg,#ffe27a,#f09a1c)',
+ cm_b4:'radial-gradient(circle,#fff 0 6px,transparent 7px),conic-gradient(from 0deg,#ffa6ea,#d63fb0,#8fe0ff,#ffa6ea)',
+ cm_b5:'repeating-linear-gradient(45deg,rgba(255,255,255,.22) 0 3px,transparent 3px 10px),conic-gradient(from 0deg,#ff3df5,#ffd54a,#5cff7a,#2bd9ff,#7a5cff,#ff3df5)',
+ cm_b6:'linear-gradient(90deg,transparent 44%,#fff 44% 56%,transparent 56%),repeating-linear-gradient(60deg,#ff3df5 0 14px,#ffd54a 14px 28px,#5cff7a 28px 42px,#2bd9ff 42px 56px)',
+ cm_b7:'radial-gradient(circle,#fff 1px,transparent 2px) 0 0/16px 16px,radial-gradient(circle at 30% 20%,#ff3df5,transparent 55%),radial-gradient(circle at 70% 80%,#2bd9ff,transparent 55%),#140a3a',
+ cm_b8:'repeating-linear-gradient(45deg,rgba(255,255,255,.3) 0 2px,transparent 2px 9px),linear-gradient(135deg,#ff3df5,#ffd54a 30%,#5cff7a 55%,#2bd9ff 80%,#7a5cff)'};
+ const st=document.createElement('style');st.textContent=Object.keys(B).map(id=>`.card.back.${id}.${id},body[data-cb=${id}] .card.back{background:${B[id]}}`).join('\n');document.head.appendChild(st)})();
+const clawFrame=(id,u)=>{const n=+id.slice(4),ring=(c,R,fn)=>{let o='';for(let i=0;i<c;i++){const a=i/c*Math.PI*2-Math.PI/2;o+=fn(50+Math.cos(a)*R,50+Math.sin(a)*R,a*180/Math.PI+90,i)}return o};
+  const T2=(x,y,r)=>`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r})`,dot=(x,y,r,f)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f}"/>`;
+  const gift=(x,y,r,s,c1,c2)=>`<g transform="${T2(x,y,r)} scale(${s})"><rect x="-4" y="-3.5" width="8" height="7" rx="1.6" fill="${c1}" stroke="#2a1a3a" stroke-width=".9"/><rect x="-1" y="-3.5" width="2" height="7" fill="${c2}"/><path d="M0-3.5C-3-6.5-5-3.5-1.5-3M0-3.5C3-6.5 5-3.5 1.5-3" fill="none" stroke="${c2}" stroke-width="1"/></g>`;
+  const claw=(x,y,r,s,c)=>`<g transform="${T2(x,y,r)} scale(${s})" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><path d="M0-7V-2M0-2C-6-2-7 3-6 6M0-2C6-2 7 3 6 6M0-2V6"/></g>`;
+  const star=(x,y,r,f)=>`<path d="M${x.toFixed(1)} ${(y-r).toFixed(1)}L${(x+r*.3).toFixed(1)} ${(y-r*.3).toFixed(1)}L${(x+r).toFixed(1)} ${y.toFixed(1)}L${(x+r*.3).toFixed(1)} ${(y+r*.3).toFixed(1)}L${x.toFixed(1)} ${(y+r).toFixed(1)}L${(x-r*.3).toFixed(1)} ${(y+r*.3).toFixed(1)}L${(x-r).toFixed(1)} ${y.toFixed(1)}L${(x-r*.3).toFixed(1)} ${(y-r*.3).toFixed(1)}z" fill="${f}"/>`;
+  const capsule=(x,y,r,f)=>`<g transform="${T2(x,y,r)}"><circle r="3.4" fill="${f}" stroke="#2a1a3a" stroke-width=".8"/><path d="M-3.4 0h6.8" stroke="#2a1a3a" stroke-width=".7"/><circle cx="-1" cy="-1.2" r=".9" fill="#fff" opacity=".8"/></g>`;
+  const ringc=(c1,c2,w)=>`<defs><linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle cx="50" cy="50" r="40" fill="none" stroke="url(#${u}g)" stroke-width="${w}"/>`;
+  const spin=d=>`<g><animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="${d}s" repeatCount="indefinite"/>`,hue=i=>`hsl(${i},95%,62%)`;
+  let f='';
+  if(n===0)f=ringc('#eef2f6','#a9b4c3',3)+ring(8,43,(x,y,r,i)=>gift(x,y,r,.9,i%2?'#ffd95e':'#ff7070','#fff'));
+  else if(n===1)f=ringc('#86c1ff','#3f7fe0',4)+ring(4,42,(x,y,r)=>claw(x,y,r,1,'#cfe6ff'))+ring(12,43,(x,y,r,i)=>i%3?'':dot(x,y,1.8,'#fff'));
+  else if(n===2)f=ringc('#dba6ff','#9a4fe0',3.5)+ring(10,43,(x,y,r,i)=>capsule(x,y,r,i%2?'#ffd95e':'#7ef0ff'));
+  else if(n===3)f=ringc('#fff3a8','#e0a919',6)+claw(50,9,0,1.6,'#ffe27a')+ring(8,45,(x,y,r,i)=>i%2||!i?'':star(x,y,2.6,'#fff'));
+  else if(n===4)f=ringc('#ffa6ea','#d63fb0',4)+ring(8,43,(x,y,r)=>`<g transform="${T2(x,y,r)}"><ellipse cx="-3.2" rx="3.2" ry="2.2" fill="#fff" stroke="#58104a" stroke-width=".7" transform="rotate(-20 -3.2 0)"/><ellipse cx="3.2" rx="3.2" ry="2.2" fill="#fff" stroke="#58104a" stroke-width=".7" transform="rotate(20 3.2 0)"/><circle r="1.4" fill="#8fe0ff" stroke="#58104a" stroke-width=".6"/></g>`);
+  else if(n===5)f=spin(10)+ring(40,41,(x,y,r,i)=>dot(x,y,3,hue(i*9)))+'</g>'+claw(50,8,0,1.7,'#fff')+ring(6,45,(x,y,r,i)=>i?gift(x,y,r,.9,hue(i*60),'#fff'):'');
+  else if(n===6)f='<circle cx="50" cy="50" r="37" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>'+spin(14)+ring(12,42,(x,y,r,i)=>capsule(x,y,r,hue(i*30)))+'</g>';
+  else if(n===7)f=ring(36,41,(x,y,r,i)=>dot(x,y,3,hue(i*10)))+'<ellipse cx="40" cy="9" rx="9" ry="5.5" transform="rotate(-18 40 9)" fill="hsl(300,95%,70%)" stroke="#2a0a4a" stroke-width="1"/><ellipse cx="60" cy="9" rx="9" ry="5.5" transform="rotate(18 60 9)" fill="hsl(50,95%,62%)" stroke="#2a0a4a" stroke-width="1"/>'+dot(50,10,3.4,'#fff')+'<circle cx="50" cy="10" r="3.4" fill="none" stroke="#2a0a4a" stroke-width=".8"/>';
+  else if(n===8)f=spin(16)+ring(10,43,(x,y,r,i)=>star(x,y,3.8,hue(i*36)))+'</g>'+ring(28,38,(x,y,r,i)=>i%2?'':dot(x,y,1,'#fff'));
+  else f=ringc('#fff3a8','#e0a919',5)+claw(50,8,0,1.5,'#ffe27a')+claw(27,17,-38,1.2,'#ffe27a')+claw(73,17,38,1.2,'#ffe27a')+ring(8,45,(x,y,r,i)=>i>=2&&i<=6?`<path d="M0-3L3 0L0 3L-3 0z" transform="${T2(x,y,r)}" fill="${hue(i*60)}" stroke="#7a5200" stroke-width=".6"/>`:'');
+  return{front:f}};
 const ALLITEMS=[...FRAMES,...TITLES,...BACKS,...GRADS],itemById=id=>ALLITEMS.find(x=>x.id===id);
 const MISC=()=>[...FRAMES,...TITLES,...BACKS],XMAS=ALLITEMS.filter(x=>x.xm);
 const BOOSTS=[{id:'dbl',name:'Money Doubler',mins:10,price:15000000,desc:'Wins pay double for 10 minutes (up to $75M of profit per win gets doubled). Buying more adds time.'},
@@ -2142,6 +2233,38 @@ function payout(back,staked){try{if(back>staked+1e-9&&!Rig.judge(back,staked)){b
 function flashBoost(){const p=$('boostPill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
 
 // ---- frame art (100×100, the tier badge sits in the middle 64%) ----
+// five Ultra badge frames only the Claw Machine drops (centre stays empty for the tier badge)
+function clawUltra(n,u){const F=k=>`url(#${u+k})`,rn=(c,R,fn)=>{let o='';for(let i=0;i<c;i++){const a=i/c*Math.PI*2-Math.PI/2;o+=fn(50+Math.cos(a)*R,50+Math.sin(a)*R,a*180/Math.PI+90,i)}return o};
+  const lg=(k,st,x2=1,y2=1)=>`<linearGradient id="${u+k}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st.map((c,i)=>`<stop offset="${i/(st.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const glow=(k,c1,c2)=>`<radialGradient id="${u+k}"><stop offset=".55" stop-color="${c1}" stop-opacity="0"/><stop offset=".82" stop-color="${c2}" stop-opacity=".65"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient><g class="fx-pulse"><circle cx="50" cy="50" r="50" fill="${F(k)}"/></g>`;
+  const T=(x,y,r)=>`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${r.toFixed(1)})`,st4=(x,y,r,f)=>`<path d="M${x} ${y-r}L${x+r*.3} ${y-r*.3}L${x+r} ${y}L${x+r*.3} ${y+r*.3}L${x} ${y+r}L${x-r*.3} ${y+r*.3}L${x-r} ${y}L${x-r*.3} ${y-r*.3}z" fill="${f}"/>`;
+  const clawTop=(c,c2)=>`<g transform="translate(50 6)"><path d="M0-4V1" stroke="${c}" stroke-width="2.6" stroke-linecap="round"/><path d="M0 1C-9 1-11 8-9 13M0 1C9 1 11 8 9 13M0 1V12" fill="none" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/><circle cx="0" cy="1" r="2.6" fill="${c2}" stroke="#2a0a4a" stroke-width=".8"/></g>`;
+  const band=(c,w)=>`<circle cx="50" cy="50" r="44" fill="none" stroke="${c}" stroke-width="${w}"/>`,rim=(k,R)=>`<circle cx="50" cy="50" r="${R}" fill="none" stroke="${F(k)}" stroke-width="1.6"/>`;
+  const gold=lg('gd',['#fff6b0','#f3c400','#a87000','#ffe27a']);let back='',front='',top='';
+  if(n===10){ // Claw Supernova: sun rays around a black band, golden claw on top
+    back=glow('bg','#ffb300','#ff3df5');
+    front=gold+band('#1a0a30',9.5)+rim('gd',48.6)+rim('gd',39.4)+`<g class="fx-spin">${rn(16,44,(x,y,r,i)=>`<path d="M0-4.6L2.2 0L0 4.6L-2.2 0z" transform="${T(x,y,r)}" fill="${i%2?'#ffe27a':'#ff7ad9'}" stroke="#2a0a4a" stroke-width=".5"/>`)}</g><g class="fx-rspin">${rn(32,44,(x,y,r,i)=>i%2?'':`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="#fff"/>`)}</g><g class="fx-pulse">${st4(12,24,3.4,'#fff')+st4(88,24,3.4,'#ffe27a')+st4(12,78,2.8,'#ffe27a')+st4(88,78,3.4,'#fff')}</g>`;
+    top=clawTop('#ffe27a','#ff3df5')}
+  else if(n===11){ // Prize Vortex: two counter-rotating rainbow capsule rings
+    const hue=i=>`hsl(${i},95%,62%)`,cap=(x,y,r,c)=>`<g transform="${T(x,y,r)}"><circle r="3.6" fill="${c}" stroke="#1a0a40" stroke-width=".8"/><path d="M-3.6 0h7.2" stroke="#1a0a40" stroke-width=".7"/><circle cx="-1.1" cy="-1.3" r=".9" fill="#fff" opacity=".85"/></g>`;
+    back=glow('bg','#2bd9ff','#ff3df5');
+    front=band('#12072e',10)+`<circle cx="50" cy="50" r="48.4" fill="none" stroke="#fff" stroke-width="1" opacity=".7"/><circle cx="50" cy="50" r="39.6" fill="none" stroke="#fff" stroke-width="1" opacity=".5"/><g class="fx-spin">${rn(12,44,(x,y,r,i)=>cap(x,y,r,hue(i*30)))}</g><g class="fx-rspin">${rn(24,41.5,(x,y,r,i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1" fill="${hue(i*15+180)}"/>`)}</g>`;
+    top=`<g class="fx-pulse">${st4(50,7,7,'#fff')}</g>`}
+  else if(n===12){ // Diamond Claw: faceted gems on an icy band with sparkles
+    const gem=(x,y,r,c)=>`<g transform="${T(x,y,r)}"><path d="M0-5L4 -1.5L0 5L-4-1.5z" fill="${c}" stroke="#0b3a5a" stroke-width=".7"/><path d="M-4-1.5H4M0-5L-1.6-1.5L0 5L1.6-1.5z" fill="none" stroke="#fff" stroke-width=".5" opacity=".8"/></g>`;
+    back=glow('bg','#2bd9ff','#e6fbff');
+    front=lg('ic',['#ffffff','#7fe3ff','#2b8fe0','#d9f7ff'])+band('#06203a',9.5)+rim('ic',48.6)+rim('ic',39.4)+`<g class="fx-spin">${rn(10,44,(x,y,r,i)=>gem(x,y,r,i%2?'#7fe3ff':'#d9f7ff'))}</g><g class="fx-flick">${rn(10,44,(x,y,r,i)=>i%2?st4(x,y,3,'#fff'):'')}</g>`;
+    top=`<g transform="translate(50 6)"><path d="M-9 0L-5-6H5L9 0L0 11z" fill="${F('ic')}" stroke="#0b3a5a" stroke-width="1" stroke-linejoin="round"/><path d="M-9 0H9M-5-6L-2.5 0L0 11L2.5 0L5-6" fill="none" stroke="#fff" stroke-width=".7" opacity=".9"/></g>`}
+  else if(n===13){ // Inferno Jackpot: ring of flames, red-gold band, flame crown
+    const fl=(x,y,r,i)=>`<g transform="${T(x,y,r)}"><path d="M0 3C-5 3-6-2-3-5C-3-2-1-2 0-8C3-4 6-1 5 1C4 3 2 3 0 3z" fill="${i%2?'#ff7a00':'#ffcf33'}" stroke="#7a1a00" stroke-width=".6"/><path d="M0 2C-2 2-2.5 0-1 -2C0-1 1 0 1.4 1C1.6 2 .8 2 0 2z" fill="#fff3a8"/></g>`;
+    back=glow('bg','#ff3b00','#ffb300');
+    front=gold+band('#4a0a06',9.5)+rim('gd',48.6)+rim('gd',39.4)+`<g class="fx-pulse">${rn(18,45.5,fl)}</g><g class="fx-rspin">${rn(24,41.5,(x,y,r,i)=>i%2?'':`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".9" fill="#ffe27a"/>`)}</g>`;
+    top=`<g transform="translate(50 4)">${[-9,0,9].map((d,i)=>`<path d="M${d} 9C${d-6} 9 ${d-7} 2 ${d-3}-2C${d-3} 1 ${d-1} 1 ${d}-6C${d+4}-1 ${d+7} 3 ${d+5} 6C${d+4} 8 ${d+2} 9 ${d} 9z" fill="${i===1?'#ffcf33':'#ff7a00'}" stroke="#7a1a00" stroke-width=".7"/>`).join('')}</g>`}
+  else { // Galaxy Gripper: starfield band, orbiting planets and a nebula claw
+    back=glow('bg','#7a5cff','#2bd9ff');
+    front=lg('nb',['#ff3df5','#7a5cff','#2bd9ff','#ff3df5'])+band('#0a0626',10)+rim('nb',48.6)+rim('nb',39.4)+`<g class="fx-rspin">${rn(30,44,(x,y,r,i)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%3?.7:1.3}" fill="${i%3?'#fff':'#ffe27a'}"/>`)}</g><g class="fx-spin"><g transform="translate(50 6)"><circle r="3.6" fill="#ff9a3d" stroke="#2a0a4a" stroke-width=".7"/><ellipse rx="6.4" ry="1.6" fill="none" stroke="#ffe27a" stroke-width="1" transform="rotate(-20)"/></g><g transform="translate(50 94)"><circle r="3" fill="#5cf2ff" stroke="#2a0a4a" stroke-width=".7"/></g><circle cx="6" cy="50" r="2.6" fill="#ff7ad9" stroke="#2a0a4a" stroke-width=".7"/><circle cx="94" cy="50" r="2.6" fill="#a98bff" stroke="#2a0a4a" stroke-width=".7"/></g><g class="fx-flick">${st4(20,20,3,'#fff')+st4(80,80,3,'#fff')+st4(80,20,2.4,'#ffe27a')+st4(20,80,2.4,'#ffe27a')}</g>`;
+    top=''}
+  return{back,front,top}}
 let fxUid=0;
 function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#${u+k})`;
   const ring=(n,R,fn)=>{let s='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2;s+=fn(50+Math.cos(a)*R,50+Math.sin(a)*R,a*180/Math.PI+90,i)}return s};
@@ -2154,6 +2277,8 @@ function frameSVG(id){if(!id)return null;const u='fx'+(++fxUid)+'_',F=k=>`url(#$
   const arcRing=(R,w,n,sat='100%',lum='62%',off=0)=>{let o='';for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1.04)/n*Math.PI*2;o+=`<path d="M${(50+Math.cos(a0)*R).toFixed(2)} ${(50+Math.sin(a0)*R).toFixed(2)}A${R} ${R} 0 0 1 ${(50+Math.cos(a1)*R).toFixed(2)} ${(50+Math.sin(a1)*R).toFixed(2)}" fill="none" stroke="hsl(${(i/n*360+off)%360} ${sat} ${lum})" stroke-width="${w}"/>`}return o};
   const crown=(cy,w)=>`${lg('cr',['#fff6b0','#f3c400','#a87000'],0,1)}<path d="M${50-w} ${cy+10}l-3-14 ${w*.45} 7 ${w*.55}-11 ${w*.55} 11 ${w*.45}-7-3 14z" fill="${F('cr')}" stroke="#7a5200" stroke-width="1.2" stroke-linejoin="round"/><rect x="${50-w}" y="${cy+9}" width="${w*2}" height="3.5" rx="1" fill="#c99412"/><circle cx="50" cy="${cy-1}" r="2.2" fill="#ff4d6d"/><circle cx="${50-w*.55}" cy="${cy+5}" r="1.6" fill="#5ea8ff"/><circle cx="${50+w*.55}" cy="${cy+5}" r="1.6" fill="#5cf2a8"/>`;
   const wing=(col1,col2,dark)=>{const side=sx=>`<g transform="translate(50 50) scale(${sx} 1)"><path d="M26-4C38-20 50-22 50-22C46-12 48-6 46 0C44 6 40 10 34 12C30 13 27 12 25 10" fill="${F('w')}" stroke="${dark}" stroke-width="1"/>`+[0,1,2,3].map(i=>`<path d="M${30+i*4} ${-8+i*5}C${38+i*3} ${-12+i*5} ${44+i} ${-12+i*6} ${47-i} ${-8+i*5}" fill="none" stroke="${dark}" stroke-width=".8" opacity=".6"/>`).join('')+`</g>`;return lg('w',[col1,col2],1,1)+side(1)+side(-1)};
+  if(id&&/^cm_f1\d$/.test(id))return clawUltra(+id.slice(4),u);
+  if(id&&id.slice(0,4)==='cm_f')return clawFrame(id,u);
   switch(id){
     case's1f_royal':{ // Royal Flush: spinning ring of suits on a green-felt band, gold rims, crown (center stays empty)
       const suits=ring(12,44,(x,y,r,i)=>`<text x="${x.toFixed(1)}" y="${(y+2.7).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="900" fill="${i%2?'#ff5a6a':'#ffffff'}">${'♠♥♣♦'[i%4]}</text>`);
@@ -2425,7 +2550,7 @@ $('v-shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.buy)buy(b.dataset.buy);else if(b.dataset.equip)equip(b.dataset.equip,true);else if(b.dataset.unequip)equip(b.dataset.unequip,false);else if(b.dataset.boost)buyBoost(b.dataset.boost)});
 let wTab='frame';
 // selling: you get back half of the item's shop price
-const sellPrice=f=>f.rar===6?250000000:Math.floor((f.price||0)/2);
+const sellPrice=f=>f.rar===6?250000000:f.claw?[250000,2000000,12000000,60000000,300000000][f.rar]||0:Math.floor((f.price||0)/2);
 const sellBtn=f=>devFlag('devAll')?'':(f.ex&&!f.sell&&f.rar!==6)||(!f.price&&f.rar!==6)?'<span class="nosell">Can\'t be sold</span>':`<button class="sell" data-sell="${f.id}" aria-label="Sell ${f.name} for ${fmt(sellPrice(f))}">Sell ${fmt(sellPrice(f))}</button>`;
 let sellSure=null,sellT=0;
 const WLIST={frame:FRAMES,title:TITLES,back:BACKS,grad:GRADS},WNAME={frame:'Badge frames',title:'Titles',back:'Card backs',grad:'Chat colors'},WLOW={frame:'badge frames',title:'titles',back:'card backs',grad:'chat colors'};
@@ -2928,7 +3053,7 @@ const Sound=(()=>{
 
 // ---------- bet pickers (the same bills in every game) ----------
 const BILLS=[5,25,100,500];
-const bets={fps:50,war:25,reddog:25,tcp:10,dt:25,ab:25,c4:25,board:25,horse:10,bingo:10,poker:10,bj:25,pool:25,hilo:25,limbo:25,slots:10,plinko:10,mines:25,vpoker:10,baccarat:25,craps:25,keno:10,crash:25,dice:25,coin:25,wheel:10,scratch:10,darts:25,chess:25};
+const bets={claw:1000000,fps:50,war:25,reddog:25,tcp:10,dt:25,ab:25,c4:25,board:25,horse:10,bingo:10,poker:10,bj:25,pool:25,hilo:25,limbo:25,slots:10,plinko:10,mines:25,vpoker:10,baccarat:25,craps:25,keno:10,crash:25,dice:25,coin:25,wheel:10,scratch:10,darts:25,chess:25};
 function betBox(el,key){
   el.innerHTML=BILLS.map(v=>`<button class="bill b${v}" data-add="${v}">+$${v}</button>`).join('')+
     `<button class="btn alt" data-half>½</button><button class="btn alt" data-dbl>2×</button><label class="betin">Bet $<input type="text" inputmode="numeric" autocomplete="off" aria-label="Bet amount" placeholder="10k, 1m…" data-in></label>`;
@@ -2951,9 +3076,9 @@ function refreshBets(){document.querySelectorAll('[data-key]').forEach(el=>{cons
   if(limboPreview)limboPreview()}
 
 // ---------- screens ----------
-const VIEWS=['pass','advent','profile','lobby','leaderboard','players','chat','settings','fps','shop','wardrobe','war','reddog','tcp','dt','ab','c4','board','horse','bingo','poker','bj','roulette','pool','slots','plinko','mines','hilo','limbo','vpoker','baccarat','craps','keno','crash','dice','coin','wheel','scratch','darts','chess'];
+const VIEWS=['pass','advent','profile','lobby','leaderboard','players','chat','settings','fps','shop','wardrobe','war','reddog','tcp','dt','ab','c4','board','horse','bingo','poker','bj','roulette','pool','slots','plinko','mines','hilo','limbo','vpoker','baccarat','craps','keno','crash','dice','coin','wheel','scratch','darts','chess','claw'];
 let curView='lobby';
-function go(v){curView=v;VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);window.scrollTo(0,0);if(v==='pool')Pool.draw();if(v==='roulette')Roulette.drawWheel();if(v==='plinko')Plinko.draw();if(v==='crash')Crash.draw();if(v==='wheel')WheelF.draw();if(v==='shop'){renderShop();tickClock()}if(v==='wardrobe')renderGoods(tierOf(money));if(v==='leaderboard')Board.load();if(v==='players')Players.load();if(v==='settings')Settings.paint();if(v==='chat')Chat.open();if(v==='fps')Shooter.render();if(v==='darts')Darts.draw();if(v==='chess')Chess.draw();if(v==='bj')BJNet.paint();if(v==='poker')PokerNet.paint();if(v==='advent')renderAdvent();if(v==='pass')MPass.render()}
+function go(v){curView=v;VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);window.scrollTo(0,0);if(v==='pool')Pool.draw();if(v==='roulette')Roulette.drawWheel();if(v==='plinko')Plinko.draw();if(v==='crash')Crash.draw();if(v==='wheel')WheelF.draw();if(v==='shop'){renderShop();tickClock()}if(v==='wardrobe')renderGoods(tierOf(money));if(v==='leaderboard')Board.load();if(v==='players')Players.load();if(v==='settings')Settings.paint();if(v==='chat')Chat.open();if(v==='fps')Shooter.render();if(v==='darts')Darts.draw();if(v==='chess')Chess.draw();if(v==='bj')BJNet.paint();if(v==='poker')PokerNet.paint();if(v==='advent')renderAdvent();if(v==='pass')MPass.render();if(v==='claw')Claw.open()}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{Sound.click();go(b.dataset.go)}));
 $('toLobby').addEventListener('click',()=>{Sound.click();go('lobby')});$('lobbyBtn').addEventListener('click',()=>{Sound.click();go('lobby')});
 $('homeBtn').addEventListener('click',()=>{Sound.click();$('home').hidden=false});
@@ -4504,6 +4629,161 @@ const Limbo=(()=>{
   $('lGo').addEventListener('click',play);betBox($('lBet'),'limbo');limboPreview();return{};
 })();
 
+
+// ================= CLAW MACHINE =================
+const Claw=(()=>{
+  const cv=$('clCv'),g=cv.getContext('2d'),W=640,H=480,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const RN=['Common','Rare','Epic','Legendary','Mythic','Ultra'],RC=['#c3ccd6','#5ea8ff','#c77dff','#ffb52e','#ff6ad5','#ff3df5'];
+  // entry brackets: lowest amount, label, % of boxes of each rarity put in the machine (Mythic has no bracket of its own, it rises in the top two)
+  const BR=[{min:0,lab:'Up to $10M',od:[70,22,6.5,1.4,.1,0]},{min:11e6,lab:'$11M–$40M',od:[24,52,18,5,1,0]},{min:41e6,lab:'$41M–$75M',od:[10,22,50,15,3,0]},{min:75e6,lab:'$75M–$999M',od:[3,9,20,52,15,1]},{min:1e9,lab:'$1B+',od:[1,2,5,17,26,49]}],PRE=[1e6,11e6,41e6,75e6,1e9];
+  const SZ=[1,.94,.88,.82,.76,.7],GRIP=.49;   // rarer = a slightly smaller box; every grab holds 49% of the time
+  const bracketOf=v=>{let k=0;BR.forEach((b,i)=>{if(v>=b.min)k=i});return k};
+  const PX=x=>40+x*560,FL=410,HOME=.07,XL=130,XR=600;
+  const K={},J={x:0};let T=0,raf=0,last=0;
+  const C={ph:'idle',x:.5,yT:364,d:0,t:0,open:1,tg:0,time:0,held:null,cand:null,slip:0,slipped:0,ha:0,mv:0,stake:0,boxes:[]};
+  const hyOf=()=>92+(C.yT-92)*C.d;
+  // 18 loose boxes dropped into the cabinet; the last two are the favourite rarity so they tend to land on top
+  function stock(bi){const od=BR[bi].od,fav=od.indexOf(Math.max(...od)),rs=[];
+    const pick=()=>{let r=rand()*100;for(let i=0;i<6;i++){if(r<od[i])return i;r-=od[i]}return fav};
+    for(let i=0;i<16;i++)rs.push(pick());rs.push(fav,fav);
+    return rs.map((r,i)=>({r,k:SZ[r],R:26*SZ[r],x:XL+30+rand()*(XR-XL-60),y:28,vx:(rand()-.5)*260,vy:rand()*150,a:rand()*6.28,va:(rand()-.5)*14,sp:i*.08+rand()*.05,on:0}))}
+  // frames, titles and card backs (never chat colors): half the time a Claw-Machine-only item when one exists for that rarity
+  // everything except Mango Pass rewards can drop here; Claw-only items get extra weight
+  const PASSID=/^(s1_|ts1_|tu_|cb_s1|cb_u|u_|g_s1|g_u_)/,rk=f=>f.xm&&f.tier!==undefined?f.tier:f.rar;
+  const okF=f=>f.kind!=='grad'&&!f.nodrop&&!PASSID.test(f.id);   // every frame, title and card back except Mango Pass rewards; never chat colors
+  function prize(r){const R=r===5?6:r,all=ALLITEMS.filter(f=>okF(f)&&rk(f)===R),ex=all.filter(f=>f.claw),pool=all.filter(f=>!f.claw);
+    const fr=f=>!shopData.owned.includes(f.id);let L=ex.length&&(!pool.length||rand()<(R===6?.6:.3))?ex:pool;const O=L===ex?pool:ex;if(!L.some(fr)&&O.some(fr))L=O;if(!L.length)L=all;
+    const fresh=L.filter(fr),from=fresh.length?fresh:L;return from[Math.floor(rand()*from.length)]}
+  function ui(){const idle=C.ph==='idle';$('clPlay').disabled=!idle;$('clDrop').disabled=C.ph!=='aim';$('clAmt').disabled=!idle}
+  function paint(){const v=Math.max(0,bets.claw),bi=bracketOf(v),od=BR[bi].od,mx=Math.max(...od);
+    $('clOdds').innerHTML=`<div class="clhd">Chances at ${fmt(v)}</div>`+RN.map((n,i)=>{const q=od[i];return `<div class="clr${q===mx?' hi':''}" style="--c:${RC[i]}"><span class="n">${n}</span><span class="bar"><i style="width:${q}%"></i></span><b>${q?+q.toFixed(1)+'%':'—'}</b></div>`}).join('')+`<div class="clnt">Share of boxes in the machine at this entry. Every grab holds ${Math.round(GRIP*100)}% of the time.</div>`;
+    $('clPlay').textContent='Start · '+fmt(v)}
+  function play(){if(C.ph!=='idle')return;const v=Math.floor(bets.claw);
+    if(!(v>=1)){say('clMsg','Enter an amount to play','lose');return}
+    if(!take(v)){say('clMsg','Not enough money for that entry','lose');return}
+    C.stake=v;C.boxes=stock(bracketOf(v));C.x=.5;C.d=0;C.open=1;C.held=null;C.cand=null;C.slip=C.slipped=0;C.t=0;C.sp=0;C.ph='fill';
+    $('clWin').hidden=true;$('clPlay').blur();say('clMsg','Here come the boxes…');Sound.click();ui()}
+  // what is under the claw: the highest box in its path; it can only be grabbed if the claw is lined up with it
+  function target(){const hx=PX(C.x),near=C.boxes.filter(b=>!b.gone&&b.on&&Math.abs(b.x-hx)<=b.R+4);
+    if(!near.length)return{yT:FL-46,cand:null};
+    const top=near.reduce((m,b)=>b.y-b.R<m.y-m.R?b:m);return{yT:top.y-top.R-18,cand:Math.abs(top.x-hx)<=top.R*.8?top:null}}
+  function drop(){if(C.ph!=='aim')return;C.ph='down';const t=target();C.cand=t.cand;C.yT=t.yT;C.tg=C.cand?(25*C.cand.k-5)/30:0;Sound.tick();say('clMsg','Going down…');ui()}
+  function finish(msg,cls){C.ph='idle';C.held=null;C.boxes=[];say('clMsg',msg,cls);ui();paint()}
+  function reveal(){const b=C.held,ri=b.r,it=prize(ri);C.held=null;let note;
+    if(shopData.owned.includes(it.id)){const back=sellPrice(it);setMoney(money+back);note=`Already yours, so you got ${fmt(back)} back`}
+    else{shopData.owned.push(it.id);saveShop();note=it.kind==='grad'?'New chat color! Equip it in Wardrobe → Chat colors':'New! Wear it from the Wardrobe'}
+    const prev=it.kind==='frame'?avatar(tierOf(money),it.id):it.kind==='title'?titleHTML(it.id):it.kind==='grad'?`<div class="gprev">${gradHTML(it.id,it.name)}</div>`:backHTML(it.id);
+    $('clWin').innerHTML=`<div class="reveal" style="--rc:${RC[ri]}"><div class="prev">${prev}</div>${itemTag(it)}<b>${it.name}</b><small>${note}</small><button class="btn" data-ok>Nice!</button></div>`;
+    $('clWin').hidden=false;try{renderProfile()}catch(e){}
+    ri>=3?Sound.big():Sound.win();if(ri>=3)toast(`${RN[ri].toUpperCase()}! You pulled ${it.name}!`);
+    finish(`You won a ${RN[ri]} box: ${it.name}!`,'win');$('clWin').querySelector('[data-ok]').focus()}
+  // loose boxes: gravity, walls, floor and box-on-box collisions so the pile tumbles and settles
+  function phys(dt){const bs=C.boxes.filter(b=>!b.gone&&b.on);let mv=0;
+    for(const b of bs)b.sup=0;   // "supported": resting on the floor or on another box this frame
+    for(let s=0;s<3;s++){const h=dt/3;
+      for(const b of bs){b.vy+=1500*h;if(b.vy>1400)b.vy=1400;b.x+=b.vx*h;b.y+=b.vy*h;b.a+=b.va*h;
+        if(b.x<XL+b.R){b.x=XL+b.R;b.vx=Math.abs(b.vx)*.3}if(b.x>XR-b.R){b.x=XR-b.R;b.vx=-Math.abs(b.vx)*.3}
+        if(b.y<60+b.R){b.y=60+b.R;if(b.vy<0)b.vy=-b.vy*.3}   // ceiling under the claw rail: bounce off it, never stick
+        const fl=FL-b.R;if(b.y>=fl){b.y=fl;b.vy=b.vy>80?-b.vy*.28:0;b.vx*=.86;b.va*=.9;b.sup=1}}
+      for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const p=bs[i],q=bs[j],dx=q.x-p.x,dy=q.y-p.y,m=p.R+q.R,d2=dx*dx+dy*dy;if(d2>=m*m||!d2)continue;
+        const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,o=(m-d)/2;p.x-=nx*o;p.y-=ny*o;q.x+=nx*o;q.y+=ny*o;
+        if(ny>.45&&q.sup)p.sup=1;else if(ny<-.45&&p.sup)q.sup=1;   // sitting on top of a box that is itself held up
+        const rv=(q.vx-p.vx)*nx+(q.vy-p.vy)*ny;if(rv<0){const k2=-rv*.6;p.vx-=k2*nx;p.vy-=k2*ny;q.vx+=k2*nx;q.vy+=k2*ny;if(rv<-60){const tv=(q.vx-p.vx)*-ny+(q.vy-p.vy)*nx;p.va+=tv*.02;q.va+=tv*.02}}
+        p.vx*=.97;q.vx*=.97}}
+    // pass support up through stacked boxes (a box resting on a resting box is also resting)
+    for(let pass=0;pass<5;pass++){let ch=0;for(const p of bs){if(p.sup)continue;for(const q of bs){if(q===p||!q.sup)continue;const dx=q.x-p.x,dy=q.y-p.y,m=p.R+q.R+2;if(dy>.45*m&&dx*dx+dy*dy<m*m){p.sup=1;ch=1;break}}}if(!ch)break}
+    for(const b of bs){b.va*=Math.exp(-2.2*dt);b.vx*=.998;const sp=Math.hypot(b.vx,b.vy);if(b.sup&&sp<100){b.vx=0;if(b.vy<0)b.vy=0;b.va*=Math.exp(-9*dt)}if(b.sup&&Math.abs(b.va)<.35&&sp<100)b.va=0;if(Math.abs(b.va)>30)b.va=Math.sign(b.va)*30;mv=Math.max(mv,Math.hypot(b.vx,b.vy),Math.abs(b.va)*8)}C.mv=mv}
+  function step(dt){T+=dt;phys(dt);if(C.held)C.ha*=Math.max(0,1-dt*6);
+    if(C.ph==='fill'){C.t+=dt;
+      for(const b of C.boxes){if(!b.on&&C.t>=b.sp)b.on=1;if(b.on&&C.t>1.7&&C.t<3.6&&b.y>FL-b.R-8&&rand()<dt*4){b.vy=-(600+rand()*500);b.vx+=(rand()-.5)*360;b.va=(rand()-.5)*26}}
+      if(!C.sp&&C.t>1.7){C.sp=1;say('clMsg','Spinning them up…')}
+      if(C.t>5.2||(C.t>3.8&&C.mv<40)){C.ph='aim';C.time=25;say('clMsg','Move the claw left or right, then press SPACE');Sound.click();ui()}}
+    else if(C.ph==='aim'){const vx=cl((K.r?1:0)-(K.l?1:0)+J.x,-1,1);C.x=cl(C.x+vx*.5*dt,.04,.96);C.time-=dt;if(C.time<=0)drop()}
+    else if(C.ph==='down'){C.d=Math.min(1,C.d+dt/.9);if(C.d>=1){C.ph='grab';C.t=0}}
+    else if(C.ph==='grab'){C.t+=dt;C.open=1+(C.tg-1)*Math.min(1,C.t/.45);
+      if(C.t>=.55){C.open=C.tg;if(C.cand){C.cand.gone=1;C.held=C.cand;C.ha=((C.cand.a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;C.slip=rand()>GRIP?1:0;Sound.click()}C.ph='up';C.t=0}}
+    else if(C.ph==='up'){C.d=Math.max(0,C.d-dt/1.0);
+      if(C.held&&C.slip&&C.d<.45){const b=C.held;b.gone=0;b.x=PX(C.x);b.y=hyOf()+20+24.5*b.k;b.vx=b.vy=0;b.a=C.ha;b.va=(rand()-.5)*6;C.held=null;C.slip=0;C.slipped=1;C.open=1;Sound.lose();say('clMsg','It slipped out of the claw!','lose')}
+      if(C.d<=0){C.ph=C.held?'carry':'miss';C.t=0}}
+    else if(C.ph==='carry'){const dx=HOME-C.x,sp=.55*dt;if(Math.abs(dx)<=sp){C.x=HOME;C.ph='rel';C.t=0}else C.x+=Math.sign(dx)*sp}
+    else if(C.ph==='rel'){C.t+=dt;C.open=Math.min(1.1,C.t/.3);if(C.t>=1.05)reveal()}
+    else if(C.ph==='miss'){C.t+=dt;if(C.t>=.7){Sound.lose();finish(C.slipped?`It slipped away… −${fmt(C.stake)}`:`The claw came up empty… −${fmt(C.stake)}`,'lose')}}}
+  // glossy outlined gift box: rounded body and lid, ribbon, bow; colours follow the rarity
+  const PAL=r=>{if(r===5){const h=(T*140)%360;return{a:`hsl(${h},95%,72%)`,b:`hsl(${(h+70)%360},90%,55%)`,o:'#2a0a4a',rb:['#ffffff','#ffd9ff'],bw:['#ffffff',`hsl(${(h+180)%360},95%,65%)`]}}
+    const Y=['#ffe27a','#f3b93b'],B=['#ffd95e','#f7a531'];
+    return[{a:'#eef2f6',b:'#a9b4c3',o:'#36404d',rb:Y,bw:B},{a:'#86c1ff',b:'#3f7fe0',o:'#0f2a5c',rb:Y,bw:B},{a:'#dba6ff',b:'#9a4fe0',o:'#38135f',rb:Y,bw:B},
+      {a:'#ffd963',b:'#f09a1c',o:'#6b3a06',rb:['#ff7070','#d62f3f'],bw:['#ff7070','#ffb4b4']},{a:'#ffa6ea',b:'#d63fb0',o:'#58104a',rb:['#ffffff','#cfe9ff'],bw:['#ffffff','#8fe0ff']}][r]};
+  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+  function boxAt(b,x,y,al,bow){const r=b.r,k=SZ[r],P=PAL(r),bw=48*k,bh=32*k,lw=54*k,lh=17*k,lt=y-bh-lh;
+    const lg=(y1,y2,c1,c2)=>{const q=g.createLinearGradient(0,y1,0,y2);q.addColorStop(0,c1);q.addColorStop(1,c2);return q};
+    g.save();g.globalAlpha=al==null?1:al;g.lineJoin='round';g.lineWidth=3*k;g.strokeStyle=P.o;g.textAlign='center';
+    if(r>=3){g.shadowColor=P.a;g.shadowBlur=10+r*3}
+    rr(x-bw/2,y-bh,bw,bh,6*k);g.fillStyle=lg(y-bh,y,P.a,P.b);g.fill();g.shadowBlur=0;g.stroke();
+    g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x-bw/2+2*k,y-bh+1,bw-4*k,5*k);
+    const sy=['','•','★','✦','◆','✦'][r];if(sy){g.fillStyle='rgba(255,255,255,.55)';g.font=`900 ${Math.round(12*k)}px sans-serif`;g.fillText(sy,x-17*k,y-9*k);g.fillText(sy,x+17*k,y-9*k)}
+    rr(x-7*k,y-bh,14*k,bh,3*k);g.fillStyle=lg(y-bh,y,P.rb[0],P.rb[1]);g.fill();g.lineWidth=2*k;g.stroke();
+    g.lineWidth=3*k;rr(x-lw/2,lt,lw,lh,6*k);g.fillStyle=lg(lt,lt+lh,P.a,P.b);g.fill();g.stroke();
+    g.fillStyle='rgba(255,255,255,.42)';rr(x-lw/2+5*k,lt+3*k,lw-10*k,4*k,2*k);g.fill();
+    rr(x-7*k,lt,14*k,lh,3*k);g.fillStyle=lg(lt,lt+lh,P.rb[0],P.rb[1]);g.fill();g.lineWidth=2*k;g.stroke();
+    g.fillStyle=P.o;g.font=`900 ${Math.round(10*k)}px Inter,sans-serif`;g.fillText(RN[r][0],x,y-6*k);
+    if(bow){g.lineWidth=2.5*k;for(const d of[-1,1]){g.save();g.translate(x+d*11*k,lt-5*k);g.rotate(d*.5);g.beginPath();g.ellipse(0,0,12*k,8*k,0,0,7);g.fillStyle=P.bw[0];g.fill();g.stroke();g.beginPath();g.ellipse(-d*k,k,6*k,4*k,0,0,7);g.fillStyle=P.bw[1];g.fill();g.restore()}
+      rr(x-6*k,lt-9*k,12*k,10*k,4*k);g.fillStyle=lg(lt-9*k,lt+k,P.rb[0],P.rb[1]);g.fill();g.stroke()}
+    if(r>=3&&bow){g.fillStyle=`rgba(255,255,255,${.55+.45*Math.sin(T*5+b.x*40)})`;g.font=`${Math.round(14*k)}px sans-serif`;g.fillText('✦',x+lw/2,lt-8*k)}
+    g.restore()}
+  function clawAt(x,y,open){g.fillStyle='#8a5a12';g.fillRect(x-16,44,32,22);
+    g.strokeStyle='#cfd6df';g.lineWidth=3;g.beginPath();g.moveTo(x,66);g.lineTo(x,y);g.stroke();
+    g.fillStyle='#8892a0';g.fillRect(x-10,y-8,20,13);
+    const sp=5+30*open;g.strokeStyle='#e6ebf2';g.lineWidth=4.5;g.lineCap='round';
+    for(const d of[-1,1]){g.beginPath();g.moveTo(x+d*7,y+4);g.quadraticCurveTo(x+d*(sp+8),y+14,x+d*sp,y+32);g.stroke()}}
+  const FNT='Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',CY='#35e0ff';
+  function draw(){
+    const sx=cv.width/W;g.setTransform(sx,0,0,sx,0,0);
+    g.fillStyle='#0a0d22';g.fillRect(0,0,W,H);
+    const IB=FL+22,bg=g.createLinearGradient(0,46,0,IB);bg.addColorStop(0,'#1f2a5e');bg.addColorStop(1,'#0e1536');g.fillStyle=bg;g.fillRect(12,46,W-24,IB-46);
+    g.fillStyle='#161d46';g.fillRect(12,FL,W-24,22);g.fillStyle=CY;g.fillRect(12,FL,W-24,2);
+    g.fillStyle='rgba(0,0,0,.38)';g.fillRect(12,46,XL-18,IB-46);g.fillStyle='rgba(130,150,255,.55)';g.fillRect(XL-6,46,3,IB-46);
+    const cx=PX(HOME);g.fillStyle='#04060f';g.beginPath();g.ellipse(cx,FL+4,32,10,0,0,7);g.fill();g.strokeStyle=CY;g.lineWidth=2.5;g.stroke();
+    g.fillStyle='#9fb0ff';g.font='800 12px '+FNT;g.textAlign='center';g.fillText('PRIZE',cx,FL-30);
+    const hx=PX(C.x),hy=hyOf();
+    if(C.ph==='aim'||C.ph==='down'){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(hx,FL+3,22,5,0,0,7);g.fill()}
+    g.save();g.beginPath();g.rect(12,46,W-24,IB-46);g.clip();
+    C.boxes.filter(b=>!b.gone&&b.on).sort((a,b)=>b.y-a.y).forEach(b=>{g.save();g.translate(b.x,b.y);g.rotate(b.a);boxAt(b,0,24.5*b.k,1,1);g.restore()});
+    g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.moveTo(120,46);g.lineTo(200,46);g.lineTo(80,IB);g.lineTo(0,IB);g.fill();g.beginPath();g.moveTo(230,46);g.lineTo(250,46);g.lineTo(130,IB);g.lineTo(110,IB);g.fill();
+    g.restore();
+    g.fillStyle='#8d96c9';g.fillRect(12,48,W-24,8);
+    if(C.held){const k=C.held.k,fy=C.ph==='rel'?Math.pow(Math.max(0,C.t-.3),2)*1800:0;g.save();g.translate(hx,Math.min(hy+20+24.5*k+fy,FL-24.5*k));g.rotate(C.ha);boxAt(C.held,0,24.5*k,1-cl((fy-250)/80,0,1),1);g.restore()}
+    clawAt(hx,hy,C.open);
+    g.fillStyle='#10143a';g.fillRect(0,0,W,46);g.fillRect(0,46,12,IB-46);g.fillRect(W-12,46,12,IB-46);g.fillStyle=CY;g.fillRect(0,44,W,2);
+    g.textAlign='center';g.fillStyle='#fff';g.font='800 20px '+FNT;try{g.letterSpacing='4px'}catch(e){}g.fillText('CLAW MACHINE',W/2+2,30);try{g.letterSpacing='0px'}catch(e){}
+    g.fillStyle='#10143a';g.fillRect(0,IB,W,H-IB);g.fillStyle=CY;g.fillRect(0,IB,W,2);
+    g.fillStyle='#070a1e';rr(W/2-135,IB+9,270,30,15);g.fill();g.strokeStyle=CY;g.lineWidth=1.5;g.stroke();
+    g.fillStyle='#fff';g.font='800 15px '+FNT;g.textAlign='center';g.fillText('ENTRY '+fmt(C.ph==='idle'?Math.max(0,bets.claw):C.stake),W/2,IB+29);
+    if(C.ph==='aim'){g.textAlign='right';g.font='800 16px '+FNT;g.fillStyle=C.time<6?'#ff8a7a':'#fff';g.fillText('⏱ '+Math.ceil(C.time)+'s',W-22,30)}
+    if(C.ph==='fill'&&C.t>1.7){g.textAlign='right';g.font='800 14px '+FNT;g.fillStyle=CY;g.fillText('SPINNING…',W-22,29)}
+    if(C.ph==='idle'){g.fillStyle='rgba(7,10,30,.82)';rr(W/2-185,190,370,82,18);g.fill();g.strokeStyle='rgba(53,224,255,.6)';g.lineWidth=1.5;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font='800 28px '+FNT;g.fillText('Press START',W/2,229);g.fillStyle='#9fb0ff';g.font='600 14px '+FNT;g.fillText('Type any amount below, then press Start',W/2,254)}}
+  function loop(now){raf=0;if(curView!=='claw')return;const bw=Math.round(cv.clientWidth*Math.min(window.devicePixelRatio||1,3));if(bw>50&&cv.width!==bw){cv.width=bw;cv.height=Math.round(bw*H/W)}const dt=Math.min(.05,(now-last)/1000||0);last=now;step(dt);draw();raf=requestAnimationFrame(loop)}
+  function open(){$('clWin').hidden=true;if(C.ph==='idle')C.boxes=[];paint();ui();if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+  // controls: left/right joystick, A / D or arrows, space
+  const joy=$('clJoy'),kn=$('clKnob');
+  function jset(e){const r=joy.getBoundingClientRect(),R=r.width/2,dx=cl((e.clientX-r.left-R)/(R-30),-1,1);J.x=Math.abs(dx)<.18?0:dx;kn.style.transform=`translateX(${dx*(R-30)}px)`}
+  const jend=()=>{joy.dataset.on='';J.x=0;kn.style.transform=''};
+  joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);joy.dataset.on=1;jset(e)});
+  joy.addEventListener('pointermove',e=>{if(joy.dataset.on)jset(e)});
+  joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+  const MAP={arrowleft:'l',a:'l',arrowright:'r',d:'r',arrowup:0,arrowdown:0};
+  const typing=()=>{const t=document.activeElement;return t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)};
+  addEventListener('keydown',e=>{if(curView!=='claw'||typing())return;const k=e.key.toLowerCase();
+    if(k in MAP){if(MAP[k])K[MAP[k]]=1;e.preventDefault()}else if(e.code==='Space'){e.preventDefault();if(!e.repeat)drop()}});
+  addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(MAP[k])K[MAP[k]]=0;if(curView==='claw'&&e.code==='Space'&&!typing())e.preventDefault()});
+  addEventListener('blur',()=>{for(const k in K)K[k]=0});
+  $('clPlay').addEventListener('click',play);$('clDrop').addEventListener('click',drop);
+  $('clWin').addEventListener('click',e=>{if(e.target.closest('[data-ok]')||e.target===$('clWin'))$('clWin').hidden=true});
+  const amt=$('clAmt');amt.value='1m';
+  amt.addEventListener('input',()=>{const v=parseAmt(amt.value);bets.claw=v>0?Math.floor(v):0;paint()});
+  amt.addEventListener('keydown',e=>{if(e.key==='Enter')amt.blur()});amt.addEventListener('focus',()=>amt.select());
+  const _lp=limboPreview;limboPreview=()=>{if(_lp)_lp();paint()};
+  return{open,paint};
+})();
 
 // ================= shared bits for the new games =================
 const val14=c=>c.k==='A'?14:c.k==='K'?13:c.k==='Q'?12:c.k==='J'?11:+c.k;
